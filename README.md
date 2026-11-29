@@ -8,6 +8,7 @@ A modern, premium WhatsApp CRM dashboard with interactive UI and database integr
 - **Interactive Components**: Smooth animations and hover effects
 - **WhatsApp Integration**: Automated lead management via WhatsApp Business API
 - **Database Integration**: Supabase for data storage
+- **Order messages & quotations**: 50 ready-made WhatsApp updates (English, Malayalam, Hindi) for customers and service partners, sent from any order with one click; quotation-basis orders with itemised quotations; rate chart and T&C links. See [docs/ORDER_MESSAGING.md](docs/ORDER_MESSAGING.md)
 - **Responsive Design**: Works on all devices
 
 ## 🛠️ Tech Stack
@@ -120,6 +121,7 @@ See `PREMIUM_UI_DESIGN.md` for detailed documentation.
 
 ## 📚 Documentation
 
+- `docs/ORDER_MESSAGING.md` - Order messages, quotations and rate charts (operations guide)
 - `QUICK_START.md` - Quick start guide
 - `PREMIUM_UI_DESIGN.md` - Complete design system
 - `REDESIGN_SUMMARY.md` - Implementation details
@@ -150,6 +152,10 @@ Apply in this order in the Supabase SQL editor (all are idempotent):
 4. `supabase/migrations/202610040001_chatbot_reliability_lifecycle.sql`: cross-instance locks
    and duplicate protection, atomic multi-service booking, CRM lifecycle events, geocoded
    addresses and voice-data retention. The backend must use `SUPABASE_SERVICE_ROLE_KEY`.
+5. `supabase/migrations/202610050001_property_service_area.sql`: PIN code and state on saved addresses.
+6. `supabase/migrations/202611290001_crm_message_templates.sql`: order message templates,
+   message history, quotations, messaging links/contacts, service pricing type and rate charts,
+   technician message language.
 
 ### Tests
 

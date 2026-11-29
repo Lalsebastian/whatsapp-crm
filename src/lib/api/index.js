@@ -62,6 +62,19 @@ export const queryKeys = {
     all: ['surveys'],
     list: (filters) => ['surveys', 'list', filters ?? {}],
   },
+  messageTemplates: {
+    all: ['message-templates'],
+    list: () => ['message-templates', 'list'],
+    settings: () => ['message-templates', 'settings'],
+  },
+  messageLog: {
+    all: ['message-log'],
+    booking: (id) => ['message-log', 'booking', id ?? null],
+  },
+  quotations: {
+    all: ['quotations'],
+    booking: (id) => ['quotations', 'booking', id ?? null],
+  },
 };
 
 /*
@@ -69,10 +82,13 @@ export const queryKeys = {
  *
  * Joins pull in the service name and customer phone because every booking list
  * shows them; fetching them separately would turn one query into N+1 per row.
+ * The service join is `*` so pricing type, visit charge and rate-chart fields
+ * arrive once the messaging migration adds them, without breaking databases
+ * that don't have those columns yet.
  */
 
 const BOOKING_COLUMNS =
-  '*, service:services(id, name, category, duration_minutes), customer:customers(id, name, phone), property:properties(*)';
+  '*, service:services(*), customer:customers(id, name, phone, preferred_language), property:properties(*)';
 
 export async function listBookings(filters = {}) {
   const { orderBy = 'scheduled_date', ascending = false, ...where } = filters;

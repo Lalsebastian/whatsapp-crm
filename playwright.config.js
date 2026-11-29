@@ -42,6 +42,17 @@ export default defineConfig({
       VITE_SUPABASE_PUBLISHABLE_KEY: 'e2e-publishable-key',
       VITE_SUPABASE_ANON_KEY: 'e2e-publishable-key',
       VITE_CHATBOT_API_BASE_URL: 'http://127.0.0.1:54330',
+      // Messaging and money formatting are pinned so a developer's .env.local
+      // (e.g. INR for joboy.in) can't change what the tests assert.
+      VITE_CURRENCY: 'AED',
+      VITE_CURRENCY_LOCALE: 'en-AE',
+      VITE_BRAND_NAME: 'Joboy',
+      VITE_SUPPORT_PHONE: '+91 86066 22277',
+      VITE_SUPPORT_EMAIL: 'help@joboy.in',
+      VITE_DEFAULT_COUNTRY_CODE: '971',
+      VITE_TERMS_URL: 'https://joboy.in/terms-conditions',
+      VITE_CANCELLATION_POLICY_URL: 'https://joboy.in/cancellation-policy',
+      VITE_RATE_CARD_URL: '',
     },
   },
 })

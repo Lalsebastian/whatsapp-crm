@@ -27,6 +27,8 @@ const TABLE_TO_KEYS = {
   job_signatures: [queryKeys.jobs.all],
   satisfaction_surveys: [queryKeys.surveys.all, queryKeys.analytics.all],
   conversation_events: [queryKeys.analytics.all],
+  crm_message_log: [queryKeys.messageLog.all],
+  crm_quotations: [queryKeys.quotations.all],
 };
 
 /**

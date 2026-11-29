@@ -24,11 +24,16 @@ export function parseHandoff(conversationSummary) {
   return { summary: assist?.summary ?? summary, handoff, assist };
 }
 
+// Half of an emoji (a lone UTF-16 surrogate) makes encodeURIComponent throw.
+// It can exist briefly while text is edited, so replace it instead of failing.
+const LONE_SURROGATE = /[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?<![\uD800-\uDBFF])[\uDC00-\uDFFF]/g;
+
 /** WhatsApp click-to-chat link with the reply prefilled for the agent to edit and send. */
 export function whatsappReplyLink(phone, message) {
   const digits = String(phone ?? '').replace(/\D/g, '');
   if (!digits) return null;
-  return `https://wa.me/${digits}${message ? `?text=${encodeURIComponent(message)}` : ''}`;
+  const text = message ? String(message).replace(LONE_SURROGATE, '�') : '';
+  return `https://wa.me/${digits}${text ? `?text=${encodeURIComponent(text)}` : ''}`;
 }
 
 export function waitingMinutes(createdAt, now = Date.now()) {

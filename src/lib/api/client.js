@@ -59,6 +59,20 @@ export function applyFilters(query, filters = {}) {
   return query;
 }
 
+/**
+ * True when a query failed because an optional table (or its permissions) is
+ * not installed yet, so a feature can fall back instead of erroring.
+ */
+export function isMissingRelationError(error, table) {
+  // unwrap() prefixes "<context>: ", and the context names the table, so only
+  // the database's own message is inspected.
+  const full = String(error?.message ?? '');
+  const separator = full.indexOf(': ');
+  const message = separator >= 0 ? full.slice(separator + 2) : full;
+  if (/relation .* does not exist|permission denied|schema cache|PGRST205/i.test(message)) return true;
+  return Boolean(table) && message.includes(table) && /could not find|does not exist|not found/i.test(message);
+}
+
 export async function insertRow(table, values) {
   assertSupabaseConfigured();
   return unwrap(await supabase.from(table).insert(values).select().single(), `insert ${table}`);

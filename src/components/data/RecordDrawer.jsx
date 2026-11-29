@@ -13,7 +13,7 @@ import { toast } from '@/lib/toast';
 import { useWorkspacePreferences } from '@/hooks/useWorkspacePreferences';
 import { cn } from '@/lib/utils';
 
-export function RecordDrawer({ record, title, description, fields = [], timeline = [], actions, summary, navigation, activityEntity, onClose }) {
+export function RecordDrawer({ record, title, description, fields = [], timeline = [], actions, summary, navigation, activityEntity, onClose, children }) {
   const [expanded, setExpanded] = useState(false);
   const { pinned: pinnedRecords, rememberRecord, togglePinned } = useWorkspacePreferences();
   const shareable = Boolean(record?.id && new URLSearchParams(window.location.search).get('record') === String(record.id));
@@ -88,6 +88,7 @@ export function RecordDrawer({ record, title, description, fields = [], timeline
               </ol>
             </section>
           ) : null}
+          {record ? children : null}
           {record && activityEntity ? <AuditTrail entityType={activityEntity} entityId={record.id} /> : null}
         </div>
       </SheetContent>

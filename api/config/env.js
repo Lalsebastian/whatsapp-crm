@@ -73,6 +73,11 @@ const env = {
   // SESSION_TTL_MINUTES of inactivity).
   FEEDBACK_REQUEST_TTL_HOURS: Math.min(14 * 24, Math.max(1, Number(process.env.FEEDBACK_REQUEST_TTL_HOURS) || 72)),
 
+  // Messages from an active technician's phone are logged for the CRM Inbox
+  // but not answered by the bot (partners reply "YES"/"OK" to availability
+  // requests sent from the CRM). See crm/partnerDirectory.js.
+  PARTNER_REPLY_GUARD: booleanValue(process.env.PARTNER_REPLY_GUARD),
+
   REVIEWS_ENABLED: booleanValue(process.env.REVIEWS_ENABLED),
   PUBLIC_REVIEW_URL: process.env.PUBLIC_REVIEW_URL || '',
   REVIEW_MIN_RATING: Math.min(5, Math.max(1, Number(process.env.REVIEW_MIN_RATING) || 4)),

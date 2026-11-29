@@ -13,11 +13,21 @@ function toDate(value) {
   return isValid(date) ? date : null;
 }
 
-const AED = new Intl.NumberFormat('en-AE', {
+// Business currency. AED by default (the original deployment); joboy.in sets
+// VITE_CURRENCY=INR and VITE_CURRENCY_LOCALE=en-IN to show ₹ everywhere,
+// including in customer messages.
+const ENV = import.meta.env ?? {};
+const CURRENCY = /^[A-Z]{3}$/.test(ENV.VITE_CURRENCY ?? '') ? ENV.VITE_CURRENCY : 'AED';
+const CURRENCY_LOCALE = ENV.VITE_CURRENCY_LOCALE || (CURRENCY === 'AED' ? 'en-AE' : 'en-IN');
+
+const AED = new Intl.NumberFormat(CURRENCY_LOCALE, {
   style: 'currency',
-  currency: 'AED',
+  currency: CURRENCY,
   maximumFractionDigits: 0,
 });
+
+const CURRENCY_SYMBOL = AED.formatToParts(0).find((part) => part.type === 'currency')?.value ?? CURRENCY;
+const COMPACT_PREFIX = CURRENCY_SYMBOL.length > 1 ? `${CURRENCY_SYMBOL} ` : CURRENCY_SYMBOL;
 
 /**
  * Local calendar date as YYYY-MM-DD, `offsetDays` from `date`. Use this for
@@ -40,8 +50,8 @@ export function formatCurrency(value) {
 export function formatCompactCurrency(value) {
   const n = Number(value);
   if (!Number.isFinite(n)) return '—';
-  if (Math.abs(n) >= 1_000_000) return `AED ${(n / 1_000_000).toFixed(1)}M`;
-  if (Math.abs(n) >= 1_000) return `AED ${(n / 1_000).toFixed(1)}k`;
+  if (Math.abs(n) >= 1_000_000) return `${COMPACT_PREFIX}${(n / 1_000_000).toFixed(1)}M`;
+  if (Math.abs(n) >= 1_000) return `${COMPACT_PREFIX}${(n / 1_000).toFixed(1)}k`;
   return AED.format(n);
 }
 

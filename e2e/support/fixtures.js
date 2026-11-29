@@ -20,15 +20,15 @@ export function buildFixtures() {
   ]
   const customers = [
     { id: 'cust-aisha', name: 'Aisha Khan', phone: '971501110001', created_at: isoHoursAgo(24 * 40), tags: [], preferred_language: 'en' },
-    { id: 'cust-omar', name: 'Omar Haddad', phone: '971501110002', created_at: isoHoursAgo(24 * 5), tags: [], preferred_language: 'en' },
+    { id: 'cust-omar', name: 'Omar Haddad', phone: '971501110002', created_at: isoHoursAgo(24 * 5), tags: [], preferred_language: 'ml' },
   ]
   const properties = [
     { id: 'prop-aisha', customer_id: 'cust-aisha', label: 'Home', address_line: 'Villa 12, Street 4', area: 'Al Barsha', city: 'Dubai' },
     { id: 'prop-omar', customer_id: 'cust-omar', label: 'Apartment', address_line: 'Marina Heights 1204', area: 'Dubai Marina', city: 'Dubai' },
   ]
   const technicians = [
-    { id: 'tech-ravi', name: 'Ravi Menon', phone: '971502220001', email: 'ravi@example.com', active: true, shift_start_minute: 480, shift_end_minute: 1020, weekly_capacity_minutes: 2400, skills: [], service_areas: [] },
-    { id: 'tech-sara', name: 'Sara Ali', phone: '971502220002', email: null, active: true, shift_start_minute: 540, shift_end_minute: 1080, weekly_capacity_minutes: 2400, skills: [], service_areas: [] },
+    { id: 'tech-ravi', name: 'Ravi Menon', phone: '971502220001', email: 'ravi@example.com', active: true, shift_start_minute: 480, shift_end_minute: 1020, weekly_capacity_minutes: 2400, skills: [], service_areas: [], preferred_language: 'en' },
+    { id: 'tech-sara', name: 'Sara Ali', phone: '971502220002', email: null, active: true, shift_start_minute: 540, shift_end_minute: 1080, weekly_capacity_minutes: 2400, skills: [], service_areas: [], preferred_language: 'hi' },
   ]
 
   const embed = (booking) => ({
@@ -95,5 +95,14 @@ export function buildFixtures() {
     crm_sla_policies: [],
     crm_operational_targets: [],
     crm_automation_settings: [],
+    // Order messaging (202611290001_crm_message_templates.sql).
+    crm_message_templates: [],
+    crm_message_log: [],
+    crm_quotations: [],
+    crm_message_settings: [
+      { key: 'brand_name', label: 'Brand name', value: 'Joboy' },
+      { key: 'default_country_code', label: 'Default country code', value: '971' },
+      { key: 'terms_url', label: 'Terms & conditions link', value: 'https://joboy.in/terms-conditions' },
+    ],
   }
 }

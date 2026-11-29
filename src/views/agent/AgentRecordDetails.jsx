@@ -4,6 +4,10 @@ import { RecordDrawer } from '@/components/data/RecordDrawer';
 import { BookingWorkflow } from '@/components/data/BookingWorkflow';
 import { humanise, BOOKING_STATUS_OPTIONS } from '@/views/agent/agentRecordUtils';
 import { ServiceAddress } from '@/components/data/ServiceAddress';
+import { RecordActionBar } from '@/components/data/RecordActions';
+import { Button } from '@/components/ui/button';
+import { SendUpdateButton } from '@/components/messaging/SendUpdateButton';
+import { OrderCommunications } from '@/components/messaging/OrderCommunications';
 
 // Record drawers for a single complaint or booking.
 
@@ -41,6 +45,12 @@ export function BookingDetail({ booking, onOpenChange, navigation }) {
       onClose={() => onOpenChange(false)}
       navigation={navigation}
       summary={booking ? <BookingWorkflow status={booking.status} /> : null}
+      actions={booking ? (
+        <RecordActionBar label="Booking actions">
+          {booking.customer?.phone ? <Button asChild variant="outline" size="sm"><a href={`tel:${booking.customer.phone}`}>Call customer</a></Button> : null}
+          <SendUpdateButton booking={booking} />
+        </RecordActionBar>
+      ) : null}
       fields={booking ? [
         ['Service', booking.service?.name],
         ['Status', BOOKING_STATUS_OPTIONS[booking.status] ?? booking.status],
@@ -56,6 +66,8 @@ export function BookingDetail({ booking, onOpenChange, navigation }) {
         { label: 'Service scheduled', value: `${formatDate(booking.scheduled_date)} ${booking.scheduled_time?.slice(0, 5) ?? ''}` },
         { label: `Current status · ${BOOKING_STATUS_OPTIONS[booking.status] ?? booking.status}`, value: formatDateTime(booking.updated_at) },
       ] : []}
-    />
+    >
+      {booking ? <OrderCommunications booking={booking} /> : null}
+    </RecordDrawer>
   );
 }

@@ -32,6 +32,9 @@ services:
       # Booking lifecycle events from the CRM (POST /api/crm/events).
       - key: CRM_WEBHOOK_SECRET
         sync: false
+      # Partner replies to CRM messages are left for staff instead of the bot.
+      - key: PARTNER_REPLY_GUARD
+        value: "true"
       - key: BUSINESS_TIMEZONE
         value: Asia/Dubai
       # Cross-instance locks/dedupe in Postgres (needs the reliability migration
@@ -111,6 +114,13 @@ services:
     envVars:
       - key: VITE_CHATBOT_API_BASE_URL
         sync: false
+      # Order messages (see docs/ORDER_MESSAGING.md). joboy.in: INR / en-IN / 91.
+      - key: VITE_CURRENCY
+        value: INR
+      - key: VITE_CURRENCY_LOCALE
+        value: en-IN
+      - key: VITE_DEFAULT_COUNTRY_CODE
+        value: "91"
     routes:
       - type: rewrite
         source: /*

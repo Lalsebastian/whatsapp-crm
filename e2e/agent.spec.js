@@ -50,6 +50,34 @@ test.describe('Agent console', () => {
     expect(errors()).toEqual([])
   })
 
+  test('bookings: sends a templated update to the customer and records it on the order', async ({ page }) => {
+    const errors = trackPageErrors(page)
+    const backend = await useFakeSupabase(page)
+    // WhatsApp opens in a new tab; answer it locally.
+    await page.context().route(/wa\.me|api\.whatsapp\.com/, (route) => route.fulfill({ status: 200, contentType: 'text/plain', body: 'ok' }))
+    await openAs(page, 'agent', '/agent?view=bookings')
+
+    await page.getByRole('table').getByText('BK-AC1001').click()
+    await page.getByRole('button', { name: 'Send update' }).click()
+    await expect(page.getByRole('heading', { name: 'Send update · BK-AC1001' })).toBeVisible()
+    await page.locator('[data-template-key="customer.booking_confirmed"]').click()
+
+    const composer = page.getByRole('region', { name: 'Compose: Booking confirmed' })
+    const link = composer.getByRole('link', { name: /Open in WhatsApp/ })
+    await expect(link).toHaveAttribute('href', /^https:\/\/wa\.me\/971501110001\?text=/)
+    expect(decodeURIComponent(await link.getAttribute('href'))).toContain('BK-AC1001')
+
+    const popup = page.waitForEvent('popup')
+    await link.click()
+    await (await popup).close()
+
+    await expect.poll(() => backend.tables.crm_message_log.length).toBe(1)
+    expect(backend.tables.crm_message_log[0]).toEqual(expect.objectContaining({ booking_id: 'bk-1', template_key: 'customer.booking_confirmed', audience: 'customer', channel: 'whatsapp_link' }))
+    await page.keyboard.press('Escape')
+    await expect(page.getByRole('region', { name: 'Messages sent' })).toContainText('Booking confirmed')
+    expect(errors()).toEqual([])
+  })
+
   test('board shows the open complaint', async ({ page }) => {
     const errors = trackPageErrors(page)
     await useFakeSupabase(page)

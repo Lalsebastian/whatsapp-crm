@@ -27,6 +27,8 @@ import { listBookings, listComplaints, listCustomers, listEscalations, listRecen
 import { BOOKING_STATUS, complaintStatus } from '@/lib/status';
 import { formatCurrency, formatDate, formatDateTime, formatNumber, formatPhone, localDateKey } from '@/lib/utils';
 import { ViewShell } from '@/components/layout/ViewShell';
+import { SendUpdateButton } from '@/components/messaging/SendUpdateButton';
+import { OrderCommunications } from '@/components/messaging/OrderCommunications';
 import { Panel, PanelBody, PanelHeader, PanelTitle } from '@/components/layout/Panel';
 import { DataTable } from '@/components/data/DataTable';
 import { FilterBar } from '@/components/data/FilterBar';
@@ -206,6 +208,7 @@ export function OwnerCalendar() {
               onChange={(status) => bookingMutation.mutate({ id: detail.id, patch: { status } })}
             />
             {detail.customer?.phone ? <Button asChild variant="outline" size="sm"><a href={`tel:${detail.customer.phone}`}>Call customer</a></Button> : null}
+            <SendUpdateButton booking={detail} />
           </RecordActionBar>
         ) : null}
         fields={detail ? [
@@ -214,7 +217,9 @@ export function OwnerCalendar() {
           ['Status', BOOKING_STATUS[detail.status]?.label ?? detail.status], ['Value', formatCurrency(detail.price)], ['Notes', detail.notes],
         ] : []}
         timeline={detail ? [{ label: 'Booking created', value: formatDateTime(detail.created_at) }, { label: 'Scheduled visit', value: `${formatDate(detail.scheduled_date)} ${detail.scheduled_time?.slice(0, 5) ?? ''}` }] : []}
-      />
+      >
+        {detail ? <OrderCommunications booking={detail} /> : null}
+      </RecordDrawer>
     </ViewShell>
   );
 }

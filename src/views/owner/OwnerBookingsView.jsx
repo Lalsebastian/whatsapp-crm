@@ -22,6 +22,8 @@ import { toast } from '@/lib/toast';
 import { STATUS_BAR_COLOR, humanise, recordNavigation } from '@/views/owner/ownerRecordUtils';
 import { RecordBulkActions } from '@/views/owner/OwnerRecordParts';
 import { ServiceAddress } from '@/components/data/ServiceAddress';
+import { SendUpdateButton } from '@/components/messaging/SendUpdateButton';
+import { OrderCommunications } from '@/components/messaging/OrderCommunications';
 
 export function OwnerBookings({ overview }) {
   const { series, daily } = overview;
@@ -194,6 +196,7 @@ function OwnerBookingRecords() {
               onChange={(nextStatus) => statusMutation.mutate({ id: detail.id, status: nextStatus, previousStatus: detail.status, reference: detail.reference })}
             />
             {detail.customer?.phone ? <Button asChild variant="outline" size="sm"><a href={`tel:${detail.customer.phone}`}>Call customer</a></Button> : null}
+            <SendUpdateButton booking={detail} />
           </RecordActionBar>
         ) : null}
         fields={detail ? [
@@ -212,7 +215,9 @@ function OwnerBookingRecords() {
           { label: 'Service scheduled', value: `${formatDate(detail.scheduled_date)} ${detail.scheduled_time?.slice(0, 5) ?? ''}` },
           { label: `Current status · ${BOOKING_STATUS[detail.status]?.label ?? humanise(detail.status)}`, value: formatDateTime(detail.updated_at) },
         ] : []}
-      />
+      >
+        {detail ? <OrderCommunications booking={detail} /> : null}
+      </RecordDrawer>
     </>
   );
 }

@@ -23,6 +23,9 @@ describe('reply link and waiting time', () => {
   it('builds a click-to-chat link with the reply prefilled', () => {
     expect(whatsappReplyLink('+971 50 123 4567', 'Hi & welcome')).toBe('https://wa.me/971501234567?text=Hi%20%26%20welcome');
     expect(whatsappReplyLink('', 'x')).toBeNull();
+    // Half an emoji (mid-edit) must not throw URIError.
+    expect(whatsappReplyLink('919847000001', 'Thanks \uD83D')).toBe('https://wa.me/919847000001?text=Thanks%20%EF%BF%BD');
+    expect(whatsappReplyLink('919847000001', 'Thanks 🙏')).toBe(`https://wa.me/919847000001?text=${encodeURIComponent('Thanks 🙏')}`);
   });
 
   it('formats how long the customer has waited', () => {

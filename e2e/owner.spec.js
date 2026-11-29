@@ -44,6 +44,63 @@ test.describe('Owner console', () => {
     expect(errors()).toEqual([])
   })
 
+  test('quotation basis: creates a quotation and sends it to the customer', async ({ page }) => {
+    const errors = trackPageErrors(page)
+    const backend = await useFakeSupabase(page)
+    await page.context().route(/wa\.me|api\.whatsapp\.com/, (route) => route.fulfill({ status: 200, contentType: 'text/plain', body: 'ok' }))
+    await openAs(page, 'owner', '/owner?view=bookings&record=bk-2')
+
+    await page.getByRole('combobox', { name: 'Order pricing type' }).click()
+    await page.getByRole('option', { name: 'Quotation basis' }).click()
+    await expect.poll(() => backend.tables.bookings.find((row) => row.id === 'bk-2').pricing_type).toBe('quotation')
+
+    await page.getByRole('button', { name: 'Create quotation' }).click()
+    const editor = page.getByRole('dialog', { name: 'New quotation' })
+    await editor.getByLabel('Item 1 description').fill('Pipe replacement')
+    await editor.getByLabel('Item 1 unit price').fill('450')
+    await expect(editor.getByTestId('quotation-total')).toContainText('450')
+    await editor.getByRole('button', { name: 'Save quotation' }).click()
+
+    const quotation = page.getByRole('region', { name: 'Quotation' })
+    await expect(quotation).toContainText('Draft')
+    await expect(quotation).toContainText('Pipe replacement')
+    expect(backend.tables.crm_quotations[0]).toEqual(expect.objectContaining({ booking_id: 'bk-2', version: 1, status: 'draft', total: 450 }))
+
+    await quotation.getByRole('button', { name: 'Send to customer' }).click()
+    const composer = page.getByRole('region', { name: 'Compose: Quotation shared' })
+    const link = composer.getByRole('link', { name: /Open in WhatsApp/ })
+    const text = decodeURIComponent(await link.getAttribute('href'))
+    expect(text).toContain('Pipe replacement')
+    expect(text).toContain('450')
+    const popup = page.waitForEvent('popup')
+    await link.click()
+    await (await popup).close()
+
+    await expect.poll(() => backend.tables.crm_quotations[0].status).toBe('sent')
+    await expect.poll(() => backend.tables.crm_message_log.length).toBe(1)
+    expect(backend.tables.crm_message_log[0]).toEqual(expect.objectContaining({ template_key: 'customer.quotation_shared', language: 'ml' }))
+    expect(errors()).toEqual([])
+  })
+
+  test('control centre: edits a message template', async ({ page }) => {
+    const errors = trackPageErrors(page)
+    const backend = await useFakeSupabase(page)
+    await openAs(page, 'owner', '/owner?view=control')
+
+    await page.getByRole('tab', { name: 'Templates' }).click()
+    await expect(page.getByText('Order message templates')).toBeVisible()
+    await page.getByRole('button', { name: 'Edit Booking confirmed', exact: true }).click()
+    const editor = page.getByRole('dialog', { name: /Edit template · Booking confirmed/ })
+    await editor.getByLabel('English message').fill('Hi {{customer_name}}, booking {{booking_ref}} is confirmed.\n– Team {{brand}}')
+    await expect(editor.locator('pre')).toContainText('booking BK-AC1001 is confirmed')
+    await editor.getByRole('button', { name: 'Save changes' }).click()
+
+    await expect.poll(() => backend.tables.crm_message_templates.length).toBe(1)
+    expect(backend.tables.crm_message_templates[0]).toEqual(expect.objectContaining({ key: 'customer.booking_confirmed', is_custom: false, body: { en: 'Hi {{customer_name}}, booking {{booking_ref}} is confirmed.\n– Team {{brand}}' } }))
+    await expect(page.getByRole('row', { name: /Booking confirmed Confirm a fixed-price/ })).toContainText('Customised')
+    expect(errors()).toEqual([])
+  })
+
   test('navigates between modules from the sidebar', async ({ page }) => {
     const errors = trackPageErrors(page)
     await useFakeSupabase(page)

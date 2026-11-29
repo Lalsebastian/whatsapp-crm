@@ -29,6 +29,8 @@ const { getTestEvents } = require('../analytics/eventWriter');
 const messageBudget = require('../analytics/messageBudget');
 const { route, isStrongNewRequest, GREETING_KEYWORDS } = require('./route');
 const recovery = require('./bookingRecovery');
+const env = require('../config/env');
+const partnerDirectory = require('../crm/partnerDirectory');
 
 const crm = getCrmAdapter();
 
@@ -68,6 +70,16 @@ async function processInboundMessage(originalInbound) {
     logger.warn('MESSAGE_ORDER', 'Clearly stale inbound message ignored', { timestamp: inbound.timestamp });
     logger.audit('STALE_MESSAGE_IGNORED', { phone: from, result: 'ignored' });
     return { reply: null, stale: true };
+  }
+
+  // A service partner answering a CRM message (availability request, job
+  // details): keep it for staff in the Inbox, don't start a customer flow.
+  if (env.PARTNER_REPLY_GUARD && await partnerDirectory.isPartnerPhone(from)) {
+    await logMessage(from, 'inbound', inbound.type, inbound.text || inbound.buttonId || `[${inbound.type}]`, {
+      wa_message_id: inbound.waMessageId,
+    });
+    logger.audit('PARTNER_MESSAGE_RECEIVED', { phone: from, result: 'left_for_staff' });
+    return { reply: null, partnerMessage: true };
   }
 
   const session = await sessionStore.getOrCreateSession(from);
