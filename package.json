@@ -12,6 +12,7 @@
     "test:coverage": "vitest run --coverage",
     "test:e2e": "playwright test",
     "test:all": "npm run lint && npm test && npm run test:e2e && npm --prefix api test",
+    "export:templates": "node scripts/export-message-templates.js",
     "preview": "vite preview"
   },
   "dependencies": {

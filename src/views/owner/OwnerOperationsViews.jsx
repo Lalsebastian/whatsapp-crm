@@ -4,6 +4,8 @@ import { AlertTriangle, CalendarClock, CheckCircle2, Clock3, Download, History, 
 import { getOverview } from '@/lib/api/analytics';
 import { listAllActivityLog, listBookings, listComplaints, queryKeys } from '@/lib/api';
 import { assignTechnician, listTechnicians } from '@/lib/api/technicians';
+import { useSendUpdatePrompt } from '@/hooks/useSendUpdatePrompt';
+import { OrderMessageCentre } from '@/components/messaging/OrderMessageCentre';
 import { addressLabel, findScheduleConflicts, recommendTechnicians } from '@/lib/scheduling';
 import { slaState } from '@/lib/sla';
 import { downloadCsv, stamp } from '@/lib/csv';
@@ -23,11 +25,19 @@ export function OwnerDispatch() {
   const [date, setDate] = useState(() => localDateKey());
   const [recommendFor, setRecommendFor] = useState(null);
   const queryClient = useQueryClient();
+  const { prompt, composer, close } = useSendUpdatePrompt();
   const bookings = useQuery({ queryKey: ['bookings', 'dispatch'], queryFn: () => listBookings({}) });
   const technicians = useQuery({ queryKey: ['technicians', 'dispatch'], queryFn: () => listTechnicians(), retry: false });
   const assignment = useMutation({
     mutationFn: ({ bookingId, technicianId }) => assignTechnician(bookingId, technicianId, null),
-    onSuccess: () => { queryClient.invalidateQueries({ queryKey: queryKeys.bookings.all }); setRecommendFor(null); },
+    onSuccess: (updated, variables) => {
+      const before = (bookings.data ?? []).find((row) => row.id === variables.bookingId);
+      queryClient.invalidateQueries({ queryKey: queryKeys.bookings.all });
+      setRecommendFor(null);
+      if (!before || variables.technicianId === before.technician_id) return;
+      const partner = (technicians.data ?? []).find((tech) => tech.id === variables.technicianId);
+      prompt({ ...before, ...(updated ?? {}), technician_id: variables.technicianId }, { type: 'assigned', partnerId: variables.technicianId }, { recipientName: partner?.name });
+    },
   });
   if (bookings.isError) return <ViewShell title="Dispatch board"><ErrorState error={bookings.error} onRetry={bookings.refetch} /></ViewShell>;
   const day = (bookings.data ?? []).filter((item) => item.scheduled_date === date && !['cancelled'].includes(item.status));
@@ -44,6 +54,7 @@ export function OwnerDispatch() {
         <Panel><PanelHeader><div><PanelTitle>Technician lanes</PanelTitle><p className="text-muted-foreground text-xs">Workload ordered by scheduled time</p></div></PanelHeader><PanelBody scroll={false}>{bookings.isLoading ? <PanelSkeleton rows={6} /> : day.length ? <div className="space-y-3">{techs.map((tech) => <TechnicianLane key={tech.id} technician={tech} bookings={day.filter((item) => item.technician_id === tech.id)} conflicts={conflicts} />)}{unassigned.length ? <TechnicianLane technician={{ id: null, name: 'Unassigned work' }} bookings={unassigned} conflicts={conflicts} onRecommend={setRecommendFor} /> : null}</div> : <EmptyState title="No work scheduled" description="Choose another date or create a booking." compact />}</PanelBody></Panel>
         <div className="space-y-4"><Panel><PanelHeader><PanelTitle>Area workload</PanelTitle></PanelHeader><PanelBody scroll={false}>{areas.length ? <ul className="space-y-3">{areas.map(([area, count]) => <li key={area} className="flex items-center gap-3"><span className="grid size-9 place-items-center rounded-xl bg-primary/10 text-primary"><MapPin className="size-4" /></span><span className="min-w-0 flex-1 truncate text-sm font-medium">{area}</span><strong className="tabular">{count}</strong></li>)}</ul> : <p className="text-muted-foreground py-8 text-center text-sm">No location workload.</p>}</PanelBody></Panel>{recommendFor ? <Panel className="border-primary/20"><PanelHeader><div><PanelTitle>Smart assignment</PanelTitle><p className="text-muted-foreground text-xs">Best capacity match for {recommendFor.reference}</p></div></PanelHeader><PanelBody scroll={false}><div className="space-y-2">{recommendations.slice(0, 4).map((tech, index) => <button key={tech.id} type="button" disabled={assignment.isPending || tech.overlap} onClick={() => assignment.mutate({ bookingId: recommendFor.id, technicianId: tech.id })} className="hover:border-primary/30 flex w-full items-center gap-3 rounded-xl border p-3 text-left disabled:opacity-50"><span className="grid size-8 place-items-center rounded-lg bg-primary/10 text-xs font-bold text-primary">{index + 1}</span><span className="min-w-0 flex-1"><span className="block truncate text-sm font-semibold">{tech.name}</span><span className="text-muted-foreground text-[11px]">{tech.assigned} jobs · {Math.round(tech.bookedMinutes / 60 * 10) / 10}h booked</span></span><StatusBadge tone={tech.overlap ? 'destructive' : tech.score > 75 ? 'success' : 'warning'}>{tech.overlap ? 'Conflict' : `${tech.score}% fit`}</StatusBadge></button>)}</div></PanelBody></Panel> : null}</div>
       </div>
+      {composer ? <OrderMessageCentre {...composer} onClose={close} /> : null}
     </ViewShell>
   );
 }

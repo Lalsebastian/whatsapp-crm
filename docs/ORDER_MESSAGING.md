@@ -40,6 +40,10 @@ Control Centre ▸ **Templates** lists all 50 built-in templates (31 customer, 1
 
 Built-in copy lives in `src/lib/messageTemplates/catalog.js`. Edits are stored as overrides in `crm_message_templates`, so the code remains the default.
 
+### Sharing the templates with another developer
+
+Share the folder [`docs/message-templates/`](message-templates/): it holds the portable JSON of all templates, its JSON Schema and a developer guide covering placeholders, variables, languages and when each message applies. To include wording the business has edited, use **Control Centre ▸ Templates ▸ Download templates** instead; it produces a file in the same format. After changing the built-in copy, run `npm run export:templates` to update the folder.
+
 ## Setup
 
 1. Run `supabase/migrations/202611290001_crm_message_templates.sql`. Without it, orders still offer every built-in template, but editing, history and quotations are unavailable.

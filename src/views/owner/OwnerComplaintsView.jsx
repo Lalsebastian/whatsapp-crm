@@ -21,6 +21,11 @@ import { toast } from '@/lib/toast';
 import { ComplaintCategoryList } from '@/views/owner/OwnerOverviewParts';
 import { humanise, complaintAgeDays, recordNavigation } from '@/views/owner/ownerRecordUtils';
 import { RecordBulkActions, QueueMetric } from '@/views/owner/OwnerRecordParts';
+import { useSendUpdatePrompt } from '@/hooks/useSendUpdatePrompt';
+import { OrderMessageCentre } from '@/components/messaging/OrderMessageCentre';
+import { ComplaintSendUpdateButton } from '@/components/messaging/ComplaintSendUpdateButton';
+import { BookingMessageHistory } from '@/components/messaging/BookingMessageHistory';
+import { COMPLAINT_FOCUS_STAGES, complaintBookingId, complaintValues } from '@/lib/messageTemplates/prompts';
 
 export function OwnerComplaints({ overview }) {
   const { series } = overview;
@@ -53,6 +58,7 @@ export function OwnerComplaints({ overview }) {
 
 function OwnerComplaintRecords() {
   const queryClient = useQueryClient();
+  const { prompt, composer, close } = useSendUpdatePrompt();
   const [searchParams, setSearchParams] = useSearchParams();
   const [search, setSearch] = useState(() => searchParams.get('search') ?? '');
   const [status, setStatus] = useState(() => searchParams.get('status') ?? 'all');
@@ -64,10 +70,15 @@ function OwnerComplaintRecords() {
   const statusMutation = useMutation({
     mutationFn: ({ id, status: nextStatus }) => updateComplaint(id, { status: nextStatus }),
     onSuccess: (updated, variables) => {
+      const before = (queryClient.getQueryData(['complaints', 'owner-records']) ?? []).find((row) => row.id === variables.id);
       queryClient.invalidateQueries({ queryKey: queryKeys.complaints.all });
       queryClient.invalidateQueries({ queryKey: queryKeys.analytics.all });
       queryClient.setQueryData(['complaints', 'owner-records'], (current = []) => current.map((row) => row.id === variables.id ? { ...row, ...(updated ?? {}), status: variables.status } : row));
       toast({ title: 'Complaint status updated', description: `${variables.reference ?? 'Complaint'} is now ${humanise(variables.status)}.`, action: variables.previousStatus ? { label: 'Undo', onClick: async () => { await updateComplaint(variables.id, { status: variables.previousStatus }); queryClient.invalidateQueries({ queryKey: queryKeys.complaints.all }); queryClient.invalidateQueries({ queryKey: queryKeys.analytics.all }); toast({ title: 'Complaint change undone', tone: 'info' }); } } : null });
+      const bookingId = complaintBookingId(before);
+      if (before && bookingId && variables.status === 'resolved' && before.status !== 'resolved') {
+        prompt({ id: bookingId, reference: before.booking?.reference, customer: before.customer }, { type: 'complaint', status: 'resolved' }, { initialValues: complaintValues(before), focusStages: COMPLAINT_FOCUS_STAGES });
+      }
     },
     onError: (error) => toast({ title: 'Complaint update failed', description: error.message, tone: 'error' }),
   });
@@ -208,6 +219,7 @@ function OwnerComplaintRecords() {
               onChange={(nextStatus) => statusMutation.mutate({ id: detail.id, status: nextStatus, previousStatus: detail.status, reference: detail.reference })}
             />
             {detail.customer?.phone ? <Button asChild variant="outline" size="sm"><a href={`tel:${detail.customer.phone}`}>Call customer</a></Button> : null}
+            <ComplaintSendUpdateButton complaint={detail} />
           </RecordActionBar>
         ) : null}
         fields={detail ? [
@@ -223,7 +235,10 @@ function OwnerComplaintRecords() {
           { label: 'Complaint reported', value: formatDateTime(detail.created_at) },
           { label: `Current status · ${complaintStatus(detail.status).label}`, value: formatDateTime(detail.updated_at) },
         ] : []}
-      />
+      >
+        {complaintBookingId(detail) ? <BookingMessageHistory bookingId={complaintBookingId(detail)} /> : null}
+      </RecordDrawer>
+      {composer ? <OrderMessageCentre {...composer} onClose={close} /> : null}
     </>
   );
 }

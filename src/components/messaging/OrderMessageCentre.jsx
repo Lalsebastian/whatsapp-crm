@@ -39,7 +39,7 @@ function sentKeyMap(messages) {
  * partner, candidate partners), pick a template — suggested for the order's
  * state — and open it in WhatsApp or copy it.
  */
-export function OrderMessageCentre({ booking, onClose, initialTemplateKey = null }) {
+export function OrderMessageCentre({ booking, onClose, initialTemplateKey = null, initialValues = null, focusStages = [] }) {
   const queryClient = useQueryClient();
   const order = useOrder(booking);
   const [now] = useState(() => Date.now());
@@ -61,7 +61,7 @@ export function OrderMessageCentre({ booking, onClose, initialTemplateKey = null
 
   const assignedPartner = partners.find((partner) => partner.id === order?.technician_id) ?? order?.technician ?? null;
   const sentKeys = sentKeyMap(messages);
-  const state = orderState(order, { hasPartner: Boolean(assignedPartner), quotations, sentKeys, now });
+  const state = orderState(order, { hasPartner: Boolean(assignedPartner), quotations, sentKeys, now, focusStages });
   const tabTemplates = templates.filter(TABS[tab]);
   const suggestions = suggestTemplates(tabTemplates, state);
   const selected = tabTemplates.find((template) => template.key === selectedKey)
@@ -81,7 +81,8 @@ export function OrderMessageCentre({ booking, onClose, initialTemplateKey = null
   }
 
   let body;
-  if (isLoading || !order) body = <PanelSkeleton rows={4} />;
+  // A complaint passes only { id, reference }; wait for the full order.
+  if (isLoading || !order || !('status' in order)) body = <PanelSkeleton rows={4} />;
   else if (tab === 'partner' && !assignedPartner) {
     body = (
       <div className="text-muted-foreground rounded-xl border border-dashed p-6 text-center text-sm">
@@ -109,6 +110,7 @@ export function OrderMessageCentre({ booking, onClose, initialTemplateKey = null
         onLog={log}
         quotationToMark={latest}
         onMarkQuotationSent={(quotation) => markSent.mutate(quotation)}
+        initialValues={initialValues}
       />
     );
   }

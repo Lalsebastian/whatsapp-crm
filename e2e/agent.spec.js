@@ -47,6 +47,8 @@ test.describe('Agent console', () => {
     await assign.selectOption({ label: 'Sara Ali' })
 
     await expect.poll(() => backend.tables.bookings.find((row) => row.id === 'bk-4').technician_id).toBe('tech-sara')
+    // The new partner should get the job details.
+    await expect(page.getByRole('status').filter({ hasText: 'Let them know?' })).toContainText('Job confirmed to you')
     expect(errors()).toEqual([])
   })
 

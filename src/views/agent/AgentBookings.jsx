@@ -18,6 +18,8 @@ import { TableViewControls } from '@/components/data/TableViewControls';
 import { useTableView } from '@/hooks/useTableView';
 import { Button } from '@/components/ui/button';
 import { BookingDetail } from '@/views/agent/AgentRecordDetails';
+import { useSendUpdatePrompt } from '@/hooks/useSendUpdatePrompt';
+import { OrderMessageCentre } from '@/components/messaging/OrderMessageCentre';
 import { BOOKING_STATUS_OPTIONS, recordNavigation } from '@/views/agent/agentRecordUtils';
 
 export function AgentBookings() {
@@ -40,13 +42,25 @@ export function AgentBookings() {
     retry: false,
   });
 
+  const { prompt, composer, close } = useSendUpdatePrompt();
   const single = useMutation({
     mutationFn: ({ id, patch }) => updateBooking(id, patch),
+    onSuccess: (updated, variables) => {
+      const before = (bookings.data ?? []).find((row) => row.id === variables.id);
+      const to = variables.patch.status;
+      if (before && to && to !== before.status) prompt({ ...before, ...(updated ?? {}), ...variables.patch }, { type: 'status', to });
+    },
     onSettled: () => queryClient.invalidateQueries({ queryKey: ['bookings'] }),
   });
 
   const assignment = useMutation({
     mutationFn: ({ id, technicianId }) => assignTechnician(id, technicianId, null),
+    onSuccess: (updated, variables) => {
+      const before = (bookings.data ?? []).find((row) => row.id === variables.id);
+      if (!before || !variables.technicianId || variables.technicianId === before.technician_id) return;
+      const partner = (technicians.data ?? []).find((tech) => tech.id === variables.technicianId);
+      prompt({ ...before, ...(updated ?? {}), technician_id: variables.technicianId }, { type: 'assigned', partnerId: variables.technicianId }, { recipientName: partner?.name });
+    },
     onSettled: () => queryClient.invalidateQueries({ queryKey: ['bookings'] }),
   });
 
@@ -241,6 +255,7 @@ export function AgentBookings() {
       </BulkActionBar>
 
       <BookingDetail booking={detail} onOpenChange={(open) => !open && setDetail(null)} navigation={recordNavigation(rows, detail, setDetail)} />
+      {composer ? <OrderMessageCentre {...composer} onClose={close} /> : null}
     </ViewShell>
   );
 }

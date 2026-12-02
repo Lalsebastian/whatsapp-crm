@@ -1,0 +1,124 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:joboy:message-templates:v1",
+  "title": "Joboy order message templates",
+  "description": "WhatsApp message templates for Joboy orders: customer and service-partner updates in English, Malayalam and Hindi. See README.md in this folder.",
+  "type": "object",
+  "required": ["format", "version", "source", "languages", "placeholders", "stages", "variables", "templates"],
+  "properties": {
+    "format": { "const": "joboy-message-templates" },
+    "version": { "const": 1 },
+    "source": { "enum": ["built-in", "crm-export"], "description": "built-in = default copy from the codebase; crm-export = downloaded from Control Centre with the owner's edits." },
+    "exportedAt": { "type": "string", "format": "date-time" },
+    "languages": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["code", "label"],
+        "properties": {
+          "code": { "enum": ["en", "ml", "hi"] },
+          "label": { "type": "string" }
+        }
+      }
+    },
+    "placeholders": {
+      "type": "object",
+      "required": ["required", "optional", "fallback"],
+      "properties": {
+        "required": { "type": "string" },
+        "optional": { "type": "string" },
+        "fallback": { "type": "string" }
+      }
+    },
+    "stages": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["key", "label"],
+        "properties": {
+          "key": { "type": "string" },
+          "label": { "type": "string" }
+        }
+      }
+    },
+    "variables": {
+      "type": "array",
+      "description": "Values filled automatically from the order, partner, quotation and settings.",
+      "items": {
+        "type": "object",
+        "required": ["key", "label", "source", "partnerSafe", "sample"],
+        "properties": {
+          "key": { "type": "string", "pattern": "^[a-z0-9_]+$" },
+          "label": { "type": "string" },
+          "source": { "type": "string" },
+          "partnerSafe": { "type": "boolean", "description": "Allowed in messages to partners who have not accepted the job yet." },
+          "sample": { "type": "string" }
+        }
+      }
+    },
+    "templates": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/template" }
+    }
+  },
+  "$defs": {
+    "template": {
+      "type": "object",
+      "required": ["key", "title", "active", "recipient", "stage", "partnerSafe", "when", "variables", "body"],
+      "properties": {
+        "key": { "type": "string", "pattern": "^[a-z0-9][a-z0-9_.]{1,63}$", "description": "Permanent identifier, e.g. customer.partner_on_the_way." },
+        "title": { "type": "string" },
+        "description": { "type": "string" },
+        "active": { "type": "boolean" },
+        "custom": { "type": "boolean", "description": "Created by the owner in Control Centre (only in crm-export packs)." },
+        "recipient": { "enum": ["customer", "assigned_partner", "candidate_partners"] },
+        "stage": { "type": "string" },
+        "partnerSafe": { "type": "boolean", "description": "Must only use partner-safe variables: no customer name, phone or full address." },
+        "when": {
+          "type": "object",
+          "properties": {
+            "orderStatuses": { "type": "array", "items": { "enum": ["pending", "confirmed", "in_progress", "completed", "cancelled", "rescheduled"] } },
+            "pricing": { "enum": ["fixed", "quotation"] },
+            "quotationStatuses": { "type": "array", "items": { "enum": ["none", "draft", "sent", "approved", "declined", "expired"] } },
+            "quotationVersion": { "enum": ["first", "revision"] },
+            "timing": { "enum": ["unassigned", "day_before", "imminent", "overdue", "same_day"] },
+            "requiresPartner": { "type": "boolean" }
+          }
+        },
+        "fields": {
+          "type": "array",
+          "description": "Values the agent types in before sending.",
+          "items": {
+            "type": "object",
+            "required": ["key", "label", "required", "type"],
+            "properties": {
+              "key": { "type": "string", "pattern": "^[a-z0-9_]+$" },
+              "label": { "type": "string" },
+              "placeholder": { "type": "string" },
+              "required": { "type": "boolean" },
+              "type": { "enum": ["text", "multiline"] },
+              "default": {
+                "oneOf": [
+                  { "type": "string" },
+                  { "type": "object", "additionalProperties": { "type": "string" } }
+                ]
+              },
+              "prefill": { "type": "array", "items": { "type": "string" }, "description": "Variables to pre-fill from, in order." }
+            }
+          }
+        },
+        "variables": { "type": "array", "items": { "type": "string" }, "description": "Every placeholder used in body.en." },
+        "body": {
+          "type": "object",
+          "required": ["en", "ml", "hi"],
+          "properties": {
+            "en": { "type": "string", "minLength": 1, "maxLength": 4096 },
+            "ml": { "type": "string", "maxLength": 4096 },
+            "hi": { "type": "string", "maxLength": 4096 }
+          }
+        },
+        "metaTemplateName": { "type": "string", "pattern": "^[a-z0-9_]{1,512}$" }
+      }
+    }
+  }
+}

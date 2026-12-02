@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs'
 import { test, expect } from '@playwright/test'
 import { useFakeSupabase, openAs } from './support/fakeSupabase.js'
 import { trackPageErrors } from './support/pageErrors.js'
@@ -98,6 +99,47 @@ test.describe('Owner console', () => {
     await expect.poll(() => backend.tables.crm_message_templates.length).toBe(1)
     expect(backend.tables.crm_message_templates[0]).toEqual(expect.objectContaining({ key: 'customer.booking_confirmed', is_custom: false, body: { en: 'Hi {{customer_name}}, booking {{booking_ref}} is confirmed.\n– Team {{brand}}' } }))
     await expect(page.getByRole('row', { name: /Booking confirmed Confirm a fixed-price/ })).toContainText('Customised')
+
+    // The portable pack for other developers includes the edit.
+    const download = page.waitForEvent('download')
+    await page.getByRole('button', { name: 'Download templates' }).click()
+    const file = await download
+    expect(file.suggestedFilename()).toMatch(/^joboy-message-templates-\d{4}-\d{2}-\d{2}\.json$/)
+    const pack = JSON.parse(readFileSync(await file.path(), 'utf8'))
+    expect(pack).toEqual(expect.objectContaining({ format: 'joboy-message-templates', source: 'crm-export' }))
+    expect(pack.templates).toHaveLength(50)
+    expect(pack.templates.find((template) => template.key === 'customer.booking_confirmed').body.en).toContain('is confirmed.')
+    expect(errors()).toEqual([])
+  })
+
+  test('bookings: offers a matching update after a status change', async ({ page }) => {
+    const errors = trackPageErrors(page)
+    await useFakeSupabase(page)
+    await openAs(page, 'owner', '/owner?view=bookings')
+
+    await page.getByRole('table').getByRole('combobox', { name: 'Change status for BK-AC1001' }).click()
+    await page.getByRole('option', { name: 'Rescheduled' }).click()
+
+    const offer = page.getByRole('status').filter({ hasText: 'Let them know?' })
+    await expect(offer).toContainText('Reschedule confirmed')
+    await offer.getByRole('button', { name: 'Send update' }).click()
+    const composer = page.getByRole('region', { name: 'Compose: Reschedule confirmed' })
+    await expect(composer).toBeVisible()
+    await expect(composer.getByRole('link', { name: /Open in WhatsApp/ })).toHaveAttribute('href', /^https:\/\/wa\.me\/971501110001\?text=/)
+    expect(errors()).toEqual([])
+  })
+
+  test('complaints: sends an update from a complaint with its reference filled in', async ({ page }) => {
+    const errors = trackPageErrors(page)
+    await useFakeSupabase(page)
+    await openAs(page, 'owner', '/owner?view=complaints&record=cm-1')
+
+    await page.getByRole('region', { name: 'Complaint actions' }).getByRole('button', { name: 'Send update' }).click()
+    const composer = page.getByRole('region', { name: 'Compose: Complaint registered' })
+    await expect(composer.getByLabel('Complaint reference')).toHaveValue('CM-LEAK01')
+    const href = await composer.getByRole('link', { name: /Open in WhatsApp/ }).getAttribute('href')
+    expect(href).toMatch(/^https:\/\/wa\.me\/971501110002\?text=/)
+    expect(decodeURIComponent(href)).toContain('CM-LEAK01')
     expect(errors()).toEqual([])
   })
 

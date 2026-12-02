@@ -24,6 +24,8 @@ import { RecordBulkActions } from '@/views/owner/OwnerRecordParts';
 import { ServiceAddress } from '@/components/data/ServiceAddress';
 import { SendUpdateButton } from '@/components/messaging/SendUpdateButton';
 import { OrderCommunications } from '@/components/messaging/OrderCommunications';
+import { useSendUpdatePrompt } from '@/hooks/useSendUpdatePrompt';
+import { OrderMessageCentre } from '@/components/messaging/OrderMessageCentre';
 
 export function OwnerBookings({ overview }) {
   const { series, daily } = overview;
@@ -49,6 +51,7 @@ export function OwnerBookings({ overview }) {
 
 function OwnerBookingRecords() {
   const queryClient = useQueryClient();
+  const { prompt, composer, close } = useSendUpdatePrompt();
   const [searchParams, setSearchParams] = useSearchParams();
   const [search, setSearch] = useState(() => searchParams.get('search') ?? '');
   const [status, setStatus] = useState(() => searchParams.get('status') ?? 'all');
@@ -60,10 +63,12 @@ function OwnerBookingRecords() {
   const statusMutation = useMutation({
     mutationFn: ({ id, status: nextStatus }) => updateBooking(id, { status: nextStatus }),
     onSuccess: (updated, variables) => {
+      const before = (queryClient.getQueryData(['bookings', 'owner-records']) ?? []).find((row) => row.id === variables.id);
       queryClient.invalidateQueries({ queryKey: queryKeys.bookings.all });
       queryClient.invalidateQueries({ queryKey: queryKeys.analytics.all });
       queryClient.setQueryData(['bookings', 'owner-records'], (current = []) => current.map((row) => row.id === variables.id ? { ...row, ...(updated ?? {}), status: variables.status } : row));
       toast({ title: 'Booking status updated', description: `${variables.reference ?? 'Booking'} is now ${humanise(variables.status)}.`, action: variables.previousStatus ? { label: 'Undo', onClick: async () => { await updateBooking(variables.id, { status: variables.previousStatus }); queryClient.invalidateQueries({ queryKey: queryKeys.bookings.all }); queryClient.invalidateQueries({ queryKey: queryKeys.analytics.all }); toast({ title: 'Booking change undone', tone: 'info' }); } } : null });
+      if (before && before.status !== variables.status) prompt({ ...before, ...(updated ?? {}), status: variables.status }, { type: 'status', to: variables.status });
     },
     onError: (error) => toast({ title: 'Booking update failed', description: error.message, tone: 'error' }),
   });
@@ -218,6 +223,7 @@ function OwnerBookingRecords() {
       >
         {detail ? <OrderCommunications booking={detail} /> : null}
       </RecordDrawer>
+      {composer ? <OrderMessageCentre {...composer} onClose={close} /> : null}
     </>
   );
 }

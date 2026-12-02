@@ -122,6 +122,7 @@ See `PREMIUM_UI_DESIGN.md` for detailed documentation.
 ## 📚 Documentation
 
 - `docs/ORDER_MESSAGING.md` - Order messages, quotations and rate charts (operations guide)
+- `docs/message-templates/` - Portable template pack (JSON + schema + developer guide) for other systems
 - `QUICK_START.md` - Quick start guide
 - `PREMIUM_UI_DESIGN.md` - Complete design system
 - `REDESIGN_SUMMARY.md` - Implementation details

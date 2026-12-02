@@ -74,6 +74,17 @@ describe('suggestTemplates', () => {
     expect(sent[0]).not.toBe('customer.job_completed_payment');
   });
 
+  it('puts complaint follow-ups first when messaging from a complaint', () => {
+    const booking = order({ status: 'confirmed' });
+    const state = orderState(booking, { hasPartner: true, focusStages: ['issues', 'quality'] });
+    const [first] = suggestTemplates(customer, state);
+    expect(first.template.key).toBe('customer.complaint_acknowledged');
+    expect(first.reasons).toContain('Complaint follow-up');
+    expect(keys(suggestTemplates(assignedPartner, state))).toContain('partner.complaint_alert');
+    // Without the focus these don't apply to a confirmed order.
+    expect(keys(suggestTemplates(customer, orderState(booking, { hasPartner: true })))).not.toContain('customer.complaint_acknowledged');
+  });
+
   it('explains why a template is unavailable', () => {
     const state = orderState(order({ technician_id: null }), { hasPartner: false });
     expect(disabledReason(SYSTEM_TEMPLATES.find((t) => t.key === 'customer.partner_assigned'), state)).toBe('Assign a partner first');

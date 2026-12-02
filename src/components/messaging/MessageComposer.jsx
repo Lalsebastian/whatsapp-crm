@@ -99,10 +99,11 @@ export function MessageComposer({
   onLog,
   quotationToMark = null,
   onMarkQuotationSent,
+  initialValues = null,
 }) {
   const audience = template.audience;
   const [language, setLanguage] = useState(() => pickLanguage(recipient?.preferredLanguage));
-  const [values, setValues] = useState({});
+  const [values, setValues] = useState(() => ({ ...(initialValues ?? {}) }));
   const [links, setLinks] = useState({});
   const [drafts, setDrafts] = useState({});
   const [markSent, setMarkSent] = useState(true);

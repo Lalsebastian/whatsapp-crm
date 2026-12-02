@@ -29,6 +29,8 @@ import { formatCurrency, formatDate, formatDateTime, formatNumber, formatPhone, 
 import { ViewShell } from '@/components/layout/ViewShell';
 import { SendUpdateButton } from '@/components/messaging/SendUpdateButton';
 import { OrderCommunications } from '@/components/messaging/OrderCommunications';
+import { useSendUpdatePrompt } from '@/hooks/useSendUpdatePrompt';
+import { OrderMessageCentre } from '@/components/messaging/OrderMessageCentre';
 import { Panel, PanelBody, PanelHeader, PanelTitle } from '@/components/layout/Panel';
 import { DataTable } from '@/components/data/DataTable';
 import { FilterBar } from '@/components/data/FilterBar';
@@ -102,6 +104,7 @@ export function TodayCommandCentre({ onNavigate }) {
 
 export function OwnerCalendar() {
   const queryClient = useQueryClient();
+  const { prompt, composer, close } = useSendUpdatePrompt();
   const [cursor, setCursor] = useState(() => startOfMonth(new Date()));
   const [view, setView] = useState('month');
   const [draggedBooking, setDraggedBooking] = useState(null);
@@ -110,9 +113,14 @@ export function OwnerCalendar() {
   const bookingMutation = useMutation({
     mutationFn: ({ id, patch }) => updateBooking(id, patch),
     onSuccess: (updated, variables) => {
+      const before = (queryClient.getQueryData(['bookings', 'owner-records']) ?? []).find((row) => row.id === variables.id);
       queryClient.invalidateQueries({ queryKey: queryKeys.bookings.all });
       queryClient.invalidateQueries({ queryKey: queryKeys.analytics.all });
       setDetail((current) => current?.id === variables.id ? { ...current, ...(updated ?? {}), ...variables.patch } : current);
+      const next = variables.patch.status;
+      const moved = Boolean(variables.patch.scheduled_date) && variables.patch.scheduled_date !== before?.scheduled_date;
+      const to = moved && next === 'rescheduled' ? 'rescheduled' : next !== before?.status ? next : null;
+      if (before && to) prompt({ ...before, ...(updated ?? {}), ...variables.patch }, { type: 'status', to });
     },
   });
 
@@ -220,6 +228,7 @@ export function OwnerCalendar() {
       >
         {detail ? <OrderCommunications booking={detail} /> : null}
       </RecordDrawer>
+      {composer ? <OrderMessageCentre {...composer} onClose={close} /> : null}
     </ViewShell>
   );
 }

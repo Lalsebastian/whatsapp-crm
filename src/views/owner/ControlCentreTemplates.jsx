@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { Link2, MessageSquareText, Pencil, Plus, RotateCcw, Trash2 } from 'lucide-react';
+import { Download, Link2, MessageSquareText, Pencil, Plus, RotateCcw, Trash2 } from 'lucide-react';
 import { Panel, PanelBody, PanelHeader, PanelTitle } from '@/components/layout/Panel';
 import { DataTable } from '@/components/data/DataTable';
 import { PanelSkeleton } from '@/components/data/EmptyState';
@@ -15,9 +15,11 @@ import { EditorDialog, Field, ManagementPanel } from '@/views/owner/ControlCentr
 import { queryKeys } from '@/lib/api';
 import { resetMessageTemplateOverride, saveMessageSetting, saveMessageTemplateOverride } from '@/lib/api/messageTemplates';
 import { BOOKING_STATUS } from '@/lib/status';
+import { downloadFile, stamp } from '@/lib/csv';
 import { composeMessage } from '@/lib/messageTemplates/compose';
 import { MESSAGING_SETTINGS, isHttpUrl } from '@/lib/messageTemplates/config';
 import { RESET_PATCH, toOverridePatch } from '@/lib/messageTemplates/merge';
+import { buildTemplatePack } from '@/lib/messageTemplates/pack';
 import { validateTemplate } from '@/lib/messageTemplates/render';
 import { AUDIENCES, AUTO_VARIABLES, LANGUAGES, PARTNER_SAFE_KEYS, STAGES } from '@/lib/messageTemplates/variables';
 import { useMessageTemplates, useMessagingConfig } from '@/hooks/useMessageTemplates';
@@ -188,7 +190,7 @@ function TemplateEditor({ template, isNew, previewOrders, partners, config, muta
             <div className="text-muted-foreground text-[11px]">Insert a variable · <code>{'{{name?}}'}</code> drops the line when empty · <code>{'{{name|fallback}}'}</code> uses a default</div>
             <div className="flex flex-wrap gap-1.5">
               {variables.map((variable) => (
-                <button key={variable.key} type="button" onClick={() => insertVariable(variable.key)} className="hover:border-primary/40 rounded-md border bg-background px-2 py-0.5 text-[11px]" title={`{{${variable.key}}}`}>
+                <button key={variable.key} type="button" onClick={() => insertVariable(variable.key)} className="hover:border-primary/40 rounded-md border bg-background px-2 py-0.5 text-[11px]" title={variable.source ? `{{${variable.key}}} — ${variable.source}` : `{{${variable.key}}}`}>
                   {variable.label}
                 </button>
               ))}
@@ -332,6 +334,19 @@ export function TemplatesPanel({ sampleBookings = [], technicians = [] }) {
         onCreate={() => setEditor({ template: emptyCustomTemplate(), isNew: true })}
         createLabel="Add template"
         actions={(
+          <>
+          <Button
+            size="sm"
+            variant="outline"
+            onClick={() => downloadFile(
+              `${stamp('joboy-message-templates')}.json`,
+              `${JSON.stringify(buildTemplatePack(templates, { source: 'crm-export', exportedAt: new Date().toISOString() }), null, 2)}\n`,
+              'application/json;charset=utf-8',
+            )}
+            title="All templates with your edits, in the portable format described in docs/message-templates/README.md"
+          >
+            <Download /> Download templates
+          </Button>
           <Select value={audience} onValueChange={setAudience}>
             <SelectTrigger size="sm" aria-label="Filter by recipient"><SelectValue /></SelectTrigger>
             <SelectContent>
@@ -340,6 +355,7 @@ export function TemplatesPanel({ sampleBookings = [], technicians = [] }) {
               <SelectItem value="partner">Service partners</SelectItem>
             </SelectContent>
           </Select>
+          </>
         )}
       >
         <DataTable columns={columns} rows={rows} rowKey={(row) => row.key} pageSize={20} emptyTitle="No templates" />

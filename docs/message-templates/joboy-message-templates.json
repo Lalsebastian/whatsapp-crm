@@ -1,0 +1,2069 @@
+{
+  "format": "joboy-message-templates",
+  "version": 1,
+  "source": "built-in",
+  "languages": [
+    {
+      "code": "en",
+      "label": "English"
+    },
+    {
+      "code": "ml",
+      "label": "Malayalam"
+    },
+    {
+      "code": "hi",
+      "label": "Hindi"
+    }
+  ],
+  "placeholders": {
+    "required": "{{name}} — replaced with the value; if the value is missing the message must not be sent",
+    "optional": "{{name?}} — when the value is empty the whole line is removed",
+    "fallback": "{{name|text}} — when the value is empty the text after | is used"
+  },
+  "stages": [
+    {
+      "key": "booking",
+      "label": "Booking"
+    },
+    {
+      "key": "assignment",
+      "label": "Expert assignment"
+    },
+    {
+      "key": "dispatch",
+      "label": "Dispatch"
+    },
+    {
+      "key": "visit",
+      "label": "Visit day"
+    },
+    {
+      "key": "quotation",
+      "label": "Quotation"
+    },
+    {
+      "key": "completion",
+      "label": "Completion & payment"
+    },
+    {
+      "key": "changes",
+      "label": "Reschedule & cancel"
+    },
+    {
+      "key": "issues",
+      "label": "Issues & warranty"
+    },
+    {
+      "key": "quality",
+      "label": "Quality"
+    },
+    {
+      "key": "info",
+      "label": "Rates & terms"
+    }
+  ],
+  "variables": [
+    {
+      "key": "customer_name",
+      "label": "Customer name",
+      "source": "Customer's name (customers.name); a friendly stand-in when unknown: 'there' / സുഹൃത്തേ / जी in customer messages, 'Customer' in partner messages",
+      "partnerSafe": false,
+      "sample": "Anu"
+    },
+    {
+      "key": "customer_phone",
+      "label": "Customer phone",
+      "source": "Customer's WhatsApp number in international format (customers.phone)",
+      "partnerSafe": false,
+      "sample": "+919847012345"
+    },
+    {
+      "key": "booking_ref",
+      "label": "Booking ID",
+      "source": "Order reference (bookings.reference)",
+      "partnerSafe": true,
+      "sample": "BK-AC1001"
+    },
+    {
+      "key": "service_name",
+      "label": "Service",
+      "source": "Service name (services.name)",
+      "partnerSafe": true,
+      "sample": "AC Service & Repair"
+    },
+    {
+      "key": "service_date",
+      "label": "Visit date",
+      "source": "Visit date (bookings.scheduled_date) as weekday, day and month in the message language, e.g. 'Sat, 30 Nov'",
+      "partnerSafe": true,
+      "sample": "Sat, 30 Nov"
+    },
+    {
+      "key": "service_time",
+      "label": "Visit time",
+      "source": "Visit time (bookings.scheduled_time) in 12-hour format, e.g. '11:00 am'",
+      "partnerSafe": true,
+      "sample": "11:00 am"
+    },
+    {
+      "key": "address",
+      "label": "Full address",
+      "source": "Service address: label, address line, area, city, state and PIN code (properties)",
+      "partnerSafe": false,
+      "sample": "Flat 4B, Olive Courtyard, Kakkanad, Kochi 682030"
+    },
+    {
+      "key": "area",
+      "label": "Area",
+      "source": "Area of the service address, or the city when no area is known (properties.area / properties.city)",
+      "partnerSafe": true,
+      "sample": "Kakkanad"
+    },
+    {
+      "key": "maps_link",
+      "label": "Google Maps link",
+      "source": "Google Maps link to the exact pin (properties.latitude/longitude), or an address search",
+      "partnerSafe": false,
+      "sample": "https://www.google.com/maps/search/?api=1&query=10.01,76.34"
+    },
+    {
+      "key": "price",
+      "label": "Order value",
+      "source": "Order value (bookings.price) in the business currency",
+      "partnerSafe": true,
+      "sample": "₹1,499"
+    },
+    {
+      "key": "issue_notes",
+      "label": "Customer issue notes",
+      "source": "Customer's description of the problem (bookings.notes; never internal agent notes)",
+      "partnerSafe": false,
+      "sample": "AC not cooling"
+    },
+    {
+      "key": "partner_name",
+      "label": "Partner name",
+      "source": "Service partner's name (technicians.name): the assigned partner in customer messages, the recipient in partner messages",
+      "partnerSafe": true,
+      "sample": "Ravi K"
+    },
+    {
+      "key": "partner_phone",
+      "label": "Partner phone",
+      "source": "Service partner's phone in international format (technicians.phone)",
+      "partnerSafe": false,
+      "sample": "+919847000001"
+    },
+    {
+      "key": "brand",
+      "label": "Brand name",
+      "source": "Setting: brand name (Joboy)",
+      "partnerSafe": true,
+      "sample": "Joboy"
+    },
+    {
+      "key": "support_phone",
+      "label": "Support phone",
+      "source": "Setting: support phone",
+      "partnerSafe": true,
+      "sample": "+91 86066 22277"
+    },
+    {
+      "key": "support_email",
+      "label": "Support email",
+      "source": "Setting: support email",
+      "partnerSafe": true,
+      "sample": "help@joboy.in"
+    },
+    {
+      "key": "visit_charge",
+      "label": "Visit / inspection charge",
+      "source": "Service's visit / inspection charge (services.visit_charge)",
+      "partnerSafe": true,
+      "sample": "₹199"
+    },
+    {
+      "key": "rate_chart_link",
+      "label": "Rate chart link",
+      "source": "Service's rate chart link (services.rate_chart_url), else the general rate card link setting",
+      "partnerSafe": true,
+      "sample": "https://joboy.in/rates/ac"
+    },
+    {
+      "key": "rate_summary",
+      "label": "Rate summary",
+      "source": "Service's short rate summary, 3–5 lines (services.rate_summary)",
+      "partnerSafe": true,
+      "sample": "Service: ₹599 · Gas refill: from ₹2,500"
+    },
+    {
+      "key": "terms_link",
+      "label": "Terms & conditions link",
+      "source": "Setting: terms & conditions link",
+      "partnerSafe": true,
+      "sample": "https://joboy.in/terms-conditions"
+    },
+    {
+      "key": "cancellation_policy_link",
+      "label": "Cancellation policy link",
+      "source": "Setting: cancellation policy link",
+      "partnerSafe": true,
+      "sample": "https://joboy.in/cancellation-policy"
+    },
+    {
+      "key": "quotation_items",
+      "label": "Quotation items",
+      "source": "Latest quotation's lines, one per line as '• item × qty — amount', then discount and tax lines (crm_quotations.items)",
+      "partnerSafe": false,
+      "sample": "• Gas refill — ₹2,500\n• Labour — ₹500"
+    },
+    {
+      "key": "quotation_total",
+      "label": "Quotation total",
+      "source": "Latest quotation's total including tax (crm_quotations.total)",
+      "partnerSafe": false,
+      "sample": "₹3,000"
+    },
+    {
+      "key": "previous_quotation_total",
+      "label": "Previous quotation total",
+      "source": "Total of the quotation version before the latest one (crm_quotations.total)",
+      "partnerSafe": false,
+      "sample": "₹3,400"
+    },
+    {
+      "key": "quotation_valid_until",
+      "label": "Quotation valid until",
+      "source": "Latest quotation's validity date (crm_quotations.valid_until), formatted like the visit date",
+      "partnerSafe": false,
+      "sample": "Fri, 6 Dec"
+    },
+    {
+      "key": "quotation_link",
+      "label": "Quotation PDF link",
+      "source": "Latest quotation's document link (crm_quotations.document_url)",
+      "partnerSafe": false,
+      "sample": "https://example.com/quote.pdf"
+    },
+    {
+      "key": "quotation_version",
+      "label": "Quotation version",
+      "source": "Latest quotation version number (crm_quotations.version)",
+      "partnerSafe": false,
+      "sample": "2"
+    }
+  ],
+  "templates": [
+    {
+      "key": "customer.booking_confirmed",
+      "title": "Booking confirmed",
+      "description": "Confirm a fixed-price booking with date, time and address.",
+      "active": true,
+      "recipient": "customer",
+      "stage": "booking",
+      "partnerSafe": false,
+      "when": {
+        "orderStatuses": [
+          "pending",
+          "confirmed"
+        ],
+        "pricing": "fixed"
+      },
+      "variables": [
+        "customer_name",
+        "brand",
+        "service_name",
+        "service_date",
+        "service_time",
+        "address",
+        "booking_ref",
+        "support_phone"
+      ],
+      "body": {
+        "en": "Hi {{customer_name}}, your {{brand}} booking is confirmed ✅\n\n*Service:* {{service_name}}\n*Date:* {{service_date}}, {{service_time}}\n*Address:* {{address}}\n*Booking ID:* {{booking_ref}}\n\nWe'll share your service expert's details before the visit. A visit charge applies on the first visit; any extra work or spare parts are quoted to you before we start.\n\nNeed to change anything? Reply here or call {{support_phone}}.\n– Team {{brand}}",
+        "ml": "നമസ്കാരം {{customer_name}}, നിങ്ങളുടെ {{brand}} ബുക്കിംഗ് സ്ഥിരീകരിച്ചു ✅\n\n*സേവനം:* {{service_name}}\n*തീയതി:* {{service_date}}, {{service_time}}\n*വിലാസം:* {{address}}\n*ബുക്കിംഗ് ഐഡി:* {{booking_ref}}\n\nസന്ദർശനത്തിന് മുമ്പ് സർവീസ് എക്സ്പെർട്ടിന്റെ വിവരങ്ങൾ അയക്കും. ആദ്യ സന്ദർശനത്തിന് വിസിറ്റ് ചാർജ് ബാധകമാണ്; അധിക ജോലിക്കോ സ്പെയർ പാർട്സിനോ ഉള്ള തുക ജോലി തുടങ്ങുന്നതിന് മുമ്പ് അറിയിക്കും.\n\nമാറ്റം വേണോ? ഇവിടെ മറുപടി നൽകൂ അല്ലെങ്കിൽ {{support_phone}} ൽ വിളിക്കൂ.\n– ടീം {{brand}}",
+        "hi": "नमस्ते {{customer_name}}, आपकी {{brand}} बुकिंग कन्फ़र्म हो गई है ✅\n\n*सेवा:* {{service_name}}\n*तारीख:* {{service_date}}, {{service_time}}\n*पता:* {{address}}\n*बुकिंग आईडी:* {{booking_ref}}\n\nविज़िट से पहले हम आपके सर्विस एक्सपर्ट की जानकारी भेजेंगे। पहली विज़िट पर विज़िट चार्ज लगता है; कोई भी अतिरिक्त काम या स्पेयर पार्ट्स का खर्च काम शुरू करने से पहले बताया जाएगा।\n\nकुछ बदलना है? यहाँ जवाब दें या {{support_phone}} पर कॉल करें।\n– टीम {{brand}}"
+      }
+    },
+    {
+      "key": "customer.quotation_booking_confirmed",
+      "title": "Booking confirmed – quotation basis",
+      "description": "Confirm an inspection visit and explain inspection → quotation → approval.",
+      "active": true,
+      "recipient": "customer",
+      "stage": "quotation",
+      "partnerSafe": false,
+      "when": {
+        "orderStatuses": [
+          "pending",
+          "confirmed"
+        ],
+        "pricing": "quotation"
+      },
+      "variables": [
+        "customer_name",
+        "brand",
+        "service_name",
+        "service_date",
+        "service_time",
+        "address",
+        "booking_ref",
+        "visit_charge",
+        "rate_chart_link",
+        "terms_link"
+      ],
+      "body": {
+        "en": "Hi {{customer_name}}, your {{brand}} booking is confirmed ✅\n\n*Service:* {{service_name}}\n*Inspection visit:* {{service_date}}, {{service_time}}\n*Address:* {{address}}\n*Booking ID:* {{booking_ref}}\n\nThis service is priced on *quotation basis*:\n1️⃣ Our expert inspects the work at your place\n2️⃣ You receive a detailed quotation here on WhatsApp\n3️⃣ Work starts only after you approve it\n\n*Inspection / visit charge:* {{visit_charge?}}\n*Rate chart:* {{rate_chart_link?}}\n*Terms & conditions:* {{terms_link?}}\n– Team {{brand}}",
+        "ml": "നമസ്കാരം {{customer_name}}, നിങ്ങളുടെ {{brand}} ബുക്കിംഗ് സ്ഥിരീകരിച്ചു ✅\n\n*സേവനം:* {{service_name}}\n*പരിശോധനാ സന്ദർശനം:* {{service_date}}, {{service_time}}\n*വിലാസം:* {{address}}\n*ബുക്കിംഗ് ഐഡി:* {{booking_ref}}\n\nഈ സേവനത്തിന്റെ നിരക്ക് *ക്വട്ടേഷൻ അടിസ്ഥാനത്തിലാണ്*:\n1️⃣ ഞങ്ങളുടെ എക്സ്പെർട്ട് നിങ്ങളുടെ സ്ഥലത്തെത്തി ജോലി പരിശോധിക്കും\n2️⃣ വിശദമായ ക്വട്ടേഷൻ ഇവിടെ WhatsApp ൽ ലഭിക്കും\n3️⃣ നിങ്ങൾ അംഗീകരിച്ചതിന് ശേഷം മാത്രമേ ജോലി തുടങ്ങൂ\n\n*പരിശോധന / വിസിറ്റ് ചാർജ്:* {{visit_charge?}}\n*റേറ്റ് ചാർട്ട്:* {{rate_chart_link?}}\n*നിബന്ധനകൾ:* {{terms_link?}}\n– ടീം {{brand}}",
+        "hi": "नमस्ते {{customer_name}}, आपकी {{brand}} बुकिंग कन्फ़र्म हो गई है ✅\n\n*सेवा:* {{service_name}}\n*जाँच विज़िट:* {{service_date}}, {{service_time}}\n*पता:* {{address}}\n*बुकिंग आईडी:* {{booking_ref}}\n\nइस सेवा की कीमत *कोटेशन के आधार पर* तय होती है:\n1️⃣ हमारे एक्सपर्ट आपके यहाँ आकर काम की जाँच करेंगे\n2️⃣ आपको यहीं WhatsApp पर पूरा कोटेशन मिलेगा\n3️⃣ आपकी मंज़ूरी के बाद ही काम शुरू होगा\n\n*जाँच / विज़िट चार्ज:* {{visit_charge?}}\n*रेट चार्ट:* {{rate_chart_link?}}\n*नियम और शर्तें:* {{terms_link?}}\n– टीम {{brand}}"
+      }
+    },
+    {
+      "key": "customer.details_needed",
+      "title": "Need more details",
+      "description": "Ask for photos, a model number, a landmark or a location pin.",
+      "active": true,
+      "recipient": "customer",
+      "stage": "booking",
+      "partnerSafe": false,
+      "when": {
+        "orderStatuses": [
+          "pending",
+          "confirmed"
+        ]
+      },
+      "fields": [
+        {
+          "key": "details_needed",
+          "label": "What do you need?",
+          "placeholder": "a photo of the appliance and its model number",
+          "required": true,
+          "type": "text"
+        }
+      ],
+      "variables": [
+        "customer_name",
+        "service_name",
+        "booking_ref",
+        "details_needed",
+        "brand"
+      ],
+      "body": {
+        "en": "Hi {{customer_name}}, to get your {{service_name}} booking ({{booking_ref}}) right, could you please share {{details_needed}}?\n\nYou can reply here with text, photos or your location pin 📍\n– Team {{brand}}",
+        "ml": "നമസ്കാരം {{customer_name}}, നിങ്ങളുടെ {{service_name}} ബുക്കിംഗ് ({{booking_ref}}) കൃത്യമാക്കാൻ ദയവായി {{details_needed}} അയച്ചുതരാമോ?\n\nടെക്സ്റ്റ്, ഫോട്ടോ അല്ലെങ്കിൽ ലൊക്കേഷൻ പിൻ ഇവിടെ മറുപടിയായി അയക്കാം 📍\n– ടീം {{brand}}",
+        "hi": "नमस्ते {{customer_name}}, आपकी {{service_name}} बुकिंग ({{booking_ref}}) सही से तैयार करने के लिए कृपया {{details_needed}} भेजें।\n\nआप यहीं टेक्स्ट, फ़ोटो या अपनी लोकेशन पिन भेज सकते हैं 📍\n– टीम {{brand}}"
+      }
+    },
+    {
+      "key": "customer.slot_unavailable",
+      "title": "Slot unavailable – offer alternatives",
+      "description": "The requested slot is full; offer two other times.",
+      "active": true,
+      "recipient": "customer",
+      "stage": "booking",
+      "partnerSafe": false,
+      "when": {
+        "orderStatuses": [
+          "pending"
+        ]
+      },
+      "fields": [
+        {
+          "key": "alt_slot_1",
+          "label": "First alternative slot",
+          "placeholder": "Tomorrow, 10:00 am",
+          "required": true,
+          "type": "text"
+        },
+        {
+          "key": "alt_slot_2",
+          "label": "Second alternative slot",
+          "placeholder": "Tomorrow, 4:00 pm",
+          "required": true,
+          "type": "text"
+        }
+      ],
+      "variables": [
+        "customer_name",
+        "service_time",
+        "service_date",
+        "service_name",
+        "alt_slot_1",
+        "alt_slot_2",
+        "brand"
+      ],
+      "body": {
+        "en": "Hi {{customer_name}}, sorry — the {{service_time}} slot on {{service_date}} for {{service_name}} is fully booked.\n\nWe can send an expert at:\n1️⃣ {{alt_slot_1}}\n2️⃣ {{alt_slot_2}}\n\nReply 1 or 2 to confirm, or suggest a time that suits you.\n– Team {{brand}}",
+        "ml": "നമസ്കാരം {{customer_name}}, ക്ഷമിക്കണം — {{service_date}} ന് {{service_time}} ന്റെ {{service_name}} സ്ലോട്ട് ഇതിനകം നിറഞ്ഞു.\n\nഈ സമയങ്ങളിൽ എക്സ്പെർട്ടിനെ അയക്കാം:\n1️⃣ {{alt_slot_1}}\n2️⃣ {{alt_slot_2}}\n\nസ്ഥിരീകരിക്കാൻ 1 അല്ലെങ്കിൽ 2 എന്ന് മറുപടി നൽകൂ, അല്ലെങ്കിൽ നിങ്ങൾക്ക് സൗകര്യമുള്ള സമയം പറയൂ.\n– ടീം {{brand}}",
+        "hi": "नमस्ते {{customer_name}}, माफ़ कीजिए — {{service_date}} को {{service_time}} का {{service_name}} स्लॉट पूरा भर चुका है।\n\nहम इन समयों पर एक्सपर्ट भेज सकते हैं:\n1️⃣ {{alt_slot_1}}\n2️⃣ {{alt_slot_2}}\n\nकन्फ़र्म करने के लिए 1 या 2 लिखकर जवाब दें, या अपनी सुविधा का समय बताएं।\n– टीम {{brand}}"
+      }
+    },
+    {
+      "key": "customer.finding_partner",
+      "title": "Arranging your expert",
+      "description": "Reassure the customer while a partner is being found.",
+      "active": true,
+      "recipient": "customer",
+      "stage": "booking",
+      "partnerSafe": false,
+      "when": {
+        "orderStatuses": [
+          "pending",
+          "confirmed"
+        ],
+        "timing": "unassigned"
+      },
+      "variables": [
+        "customer_name",
+        "service_name",
+        "service_date",
+        "booking_ref",
+        "brand"
+      ],
+      "body": {
+        "en": "Hi {{customer_name}}, we're arranging the best available service expert for your {{service_name}} on {{service_date}} ({{booking_ref}}).\n\nYou'll get their name and number as soon as they're confirmed. Thanks for your patience 🙏\n– Team {{brand}}",
+        "ml": "നമസ്കാരം {{customer_name}}, {{service_date}} ലെ നിങ്ങളുടെ {{service_name}} ({{booking_ref}}) നായി ലഭ്യമായ ഏറ്റവും മികച്ച സർവീസ് എക്സ്പെർട്ടിനെ ഞങ്ങൾ ഏർപ്പാടാക്കുകയാണ്.\n\nസ്ഥിരീകരിച്ചാലുടൻ അവരുടെ പേരും നമ്പറും അയക്കും. ക്ഷമയ്ക്ക് നന്ദി 🙏\n– ടീം {{brand}}",
+        "hi": "नमस्ते {{customer_name}}, {{service_date}} को आपकी {{service_name}} ({{booking_ref}}) के लिए हम सबसे अच्छे उपलब्ध सर्विस एक्सपर्ट की व्यवस्था कर रहे हैं।\n\nकन्फ़र्म होते ही हम उनका नाम और नंबर भेज देंगे। धैर्य के लिए धन्यवाद 🙏\n– टीम {{brand}}"
+      }
+    },
+    {
+      "key": "customer.partner_assigned",
+      "title": "Expert assigned",
+      "description": "Share the assigned expert's name and phone.",
+      "active": true,
+      "recipient": "customer",
+      "stage": "assignment",
+      "partnerSafe": false,
+      "when": {
+        "orderStatuses": [
+          "pending",
+          "confirmed",
+          "rescheduled"
+        ],
+        "requiresPartner": true
+      },
+      "variables": [
+        "customer_name",
+        "partner_name",
+        "partner_phone",
+        "service_date",
+        "service_time",
+        "booking_ref",
+        "brand"
+      ],
+      "body": {
+        "en": "Hi {{customer_name}}, your service expert is confirmed 👷\n\n*Expert:* {{partner_name}}\n*Phone:* {{partner_phone}}\n*Visit:* {{service_date}}, {{service_time}}\n*Booking ID:* {{booking_ref}}\n\n{{partner_name}} is background-verified and will call you before arriving. Please check for the {{brand}} ID card on arrival.\n– Team {{brand}}",
+        "ml": "നമസ്കാരം {{customer_name}}, നിങ്ങളുടെ സർവീസ് എക്സ്പെർട്ടിനെ സ്ഥിരീകരിച്ചു 👷\n\n*എക്സ്പെർട്ട്:* {{partner_name}}\n*ഫോൺ:* {{partner_phone}}\n*സന്ദർശനം:* {{service_date}}, {{service_time}}\n*ബുക്കിംഗ് ഐഡി:* {{booking_ref}}\n\n{{partner_name}} പശ്ചാത്തല പരിശോധന പൂർത്തിയാക്കിയ എക്സ്പെർട്ടാണ്; എത്തുന്നതിന് മുമ്പ് നിങ്ങളെ വിളിക്കും. എത്തുമ്പോൾ {{brand}} ഐഡി കാർഡ് ഉറപ്പാക്കുക.\n– ടീം {{brand}}",
+        "hi": "नमस्ते {{customer_name}}, आपके सर्विस एक्सपर्ट कन्फ़र्म हो गए हैं 👷\n\n*एक्सपर्ट:* {{partner_name}}\n*फ़ोन:* {{partner_phone}}\n*विज़िट:* {{service_date}}, {{service_time}}\n*बुकिंग आईडी:* {{booking_ref}}\n\n{{partner_name}} का बैकग्राउंड वेरिफ़िकेशन हो चुका है और वे आने से पहले आपको कॉल करेंगे। पहुँचने पर कृपया उनका {{brand}} आईडी कार्ड ज़रूर देखें।\n– टीम {{brand}}"
+      }
+    },
+    {
+      "key": "customer.partner_changed",
+      "title": "Expert changed",
+      "description": "Tell the customer a different expert will handle the visit.",
+      "active": true,
+      "recipient": "customer",
+      "stage": "assignment",
+      "partnerSafe": false,
+      "when": {
+        "orderStatuses": [
+          "pending",
+          "confirmed",
+          "rescheduled"
+        ],
+        "requiresPartner": true
+      },
+      "variables": [
+        "customer_name",
+        "booking_ref",
+        "partner_name",
+        "partner_phone",
+        "service_date",
+        "service_time",
+        "brand"
+      ],
+      "body": {
+        "en": "Hi {{customer_name}}, a quick update on booking {{booking_ref}}: your visit will now be handled by *{{partner_name}}* ({{partner_phone}}).\n\nYour slot stays the same — {{service_date}}, {{service_time}}. Sorry for any inconvenience.\n– Team {{brand}}",
+        "ml": "നമസ്കാരം {{customer_name}}, ബുക്കിംഗ് {{booking_ref}} സംബന്ധിച്ച ഒരു അപ്ഡേറ്റ്: ഇനി നിങ്ങളുടെ സന്ദർശനം *{{partner_name}}* ({{partner_phone}}) ആണ് കൈകാര്യം ചെയ്യുക.\n\nനിങ്ങളുടെ സമയം മാറ്റമില്ല — {{service_date}}, {{service_time}}. ബുദ്ധിമുട്ടിന് ക്ഷമിക്കണം.\n– ടീം {{brand}}",
+        "hi": "नमस्ते {{customer_name}}, बुकिंग {{booking_ref}} पर एक अपडेट: अब आपकी विज़िट *{{partner_name}}* ({{partner_phone}}) करेंगे।\n\nआपका समय वही रहेगा — {{service_date}}, {{service_time}}। असुविधा के लिए खेद है।\n– टीम {{brand}}"
+      }
+    },
+    {
+      "key": "customer.visit_reminder",
+      "title": "Visit reminder",
+      "description": "Remind the customer the day before or the morning of the visit.",
+      "active": true,
+      "recipient": "customer",
+      "stage": "visit",
+      "partnerSafe": false,
+      "when": {
+        "orderStatuses": [
+          "confirmed",
+          "rescheduled"
+        ],
+        "timing": "day_before",
+        "requiresPartner": true
+      },
+      "variables": [
+        "customer_name",
+        "service_name",
+        "service_date",
+        "service_time",
+        "partner_name",
+        "partner_phone",
+        "address",
+        "brand"
+      ],
+      "body": {
+        "en": "Reminder ⏰ Hi {{customer_name}}, your {{service_name}} visit is on {{service_date}} at {{service_time}}.\n\n*Expert:* {{partner_name}} ({{partner_phone}})\n*Address:* {{address}}\n\nPlease make sure someone is available at home. Need to reschedule? It's free up to 30 minutes before the visit — just reply here.\n– Team {{brand}}",
+        "ml": "ഓർമ്മപ്പെടുത്തൽ ⏰ നമസ്കാരം {{customer_name}}, നിങ്ങളുടെ {{service_name}} സന്ദർശനം {{service_date}}, {{service_time}} ന് ആണ്.\n\n*എക്സ്പെർട്ട്:* {{partner_name}} ({{partner_phone}})\n*വിലാസം:* {{address}}\n\nആ സമയത്ത് വീട്ടിൽ ആരെങ്കിലും ഉണ്ടെന്ന് ഉറപ്പാക്കുക. സമയം മാറ്റണോ? സന്ദർശനത്തിന് 30 മിനിറ്റ് മുമ്പ് വരെ സൗജന്യമായി മാറ്റാം — ഇവിടെ മറുപടി നൽകിയാൽ മതി.\n– ടീം {{brand}}",
+        "hi": "रिमाइंडर ⏰ नमस्ते {{customer_name}}, आपकी {{service_name}} विज़िट {{service_date}}, {{service_time}} पर है।\n\n*एक्सपर्ट:* {{partner_name}} ({{partner_phone}})\n*पता:* {{address}}\n\nकृपया सुनिश्चित करें कि उस समय घर पर कोई मौजूद हो। समय बदलना है? विज़िट से 30 मिनट पहले तक यह मुफ़्त है — बस यहाँ जवाब दें।\n– टीम {{brand}}"
+      }
+    },
+    {
+      "key": "customer.partner_on_the_way",
+      "title": "Expert on the way",
+      "description": "Send when the expert has left for the job.",
+      "active": true,
+      "recipient": "customer",
+      "stage": "visit",
+      "partnerSafe": false,
+      "when": {
+        "orderStatuses": [
+          "confirmed",
+          "rescheduled"
+        ],
+        "timing": "imminent",
+        "requiresPartner": true
+      },
+      "fields": [
+        {
+          "key": "eta",
+          "label": "Expected arrival",
+          "placeholder": "in 20 minutes / 11:30 am",
+          "required": true,
+          "type": "text"
+        }
+      ],
+      "variables": [
+        "customer_name",
+        "partner_name",
+        "service_name",
+        "eta",
+        "partner_phone",
+        "booking_ref",
+        "brand"
+      ],
+      "body": {
+        "en": "Hi {{customer_name}}, {{partner_name}} is on the way for your {{service_name}} 🚗\n\n*Expected arrival:* {{eta}}\n*Expert's phone:* {{partner_phone}}\n\nBooking ID: {{booking_ref}}\n– Team {{brand}}",
+        "ml": "നമസ്കാരം {{customer_name}}, നിങ്ങളുടെ {{service_name}} നായി {{partner_name}} പുറപ്പെട്ടു 🚗\n\n*എത്തുന്ന സമയം (ഏകദേശം):* {{eta}}\n*എക്സ്പെർട്ടിന്റെ ഫോൺ:* {{partner_phone}}\n\nബുക്കിംഗ് ഐഡി: {{booking_ref}}\n– ടീം {{brand}}",
+        "hi": "नमस्ते {{customer_name}}, {{partner_name}} आपकी {{service_name}} के लिए रास्ते में हैं 🚗\n\n*पहुँचने का अनुमानित समय:* {{eta}}\n*एक्सपर्ट का फ़ोन:* {{partner_phone}}\n\nबुकिंग आईडी: {{booking_ref}}\n– टीम {{brand}}"
+      }
+    },
+    {
+      "key": "customer.partner_running_late",
+      "title": "Expert running late",
+      "description": "Apologise for a delay and share the new arrival time.",
+      "active": true,
+      "recipient": "customer",
+      "stage": "visit",
+      "partnerSafe": false,
+      "when": {
+        "orderStatuses": [
+          "confirmed",
+          "rescheduled"
+        ],
+        "timing": "overdue",
+        "requiresPartner": true
+      },
+      "fields": [
+        {
+          "key": "new_eta",
+          "label": "New expected arrival",
+          "placeholder": "11:45 am",
+          "required": true,
+          "type": "text"
+        }
+      ],
+      "variables": [
+        "customer_name",
+        "partner_name",
+        "service_name",
+        "new_eta",
+        "brand"
+      ],
+      "body": {
+        "en": "Hi {{customer_name}}, sorry — {{partner_name}} is running late for your {{service_name}} visit.\n\n*New expected arrival:* {{new_eta}}\n\nIf this doesn't work for you, reply here and we'll reschedule or arrange another expert. If the delay is more than 30 minutes, you can cancel without any charge.\n– Team {{brand}}",
+        "ml": "നമസ്കാരം {{customer_name}}, ക്ഷമിക്കണം — നിങ്ങളുടെ {{service_name}} സന്ദർശനത്തിന് {{partner_name}} അൽപം വൈകും.\n\n*പുതിയ എത്തുന്ന സമയം (ഏകദേശം):* {{new_eta}}\n\nഈ സമയം സൗകര്യമല്ലെങ്കിൽ ഇവിടെ മറുപടി നൽകൂ; സമയം മാറ്റുകയോ മറ്റൊരു എക്സ്പെർട്ടിനെ ഏർപ്പാടാക്കുകയോ ചെയ്യാം. 30 മിനിറ്റിൽ കൂടുതൽ വൈകിയാൽ ചാർജ് ഇല്ലാതെ റദ്ദാക്കാം.\n– ടീം {{brand}}",
+        "hi": "नमस्ते {{customer_name}}, माफ़ कीजिए — आपकी {{service_name}} विज़िट के लिए {{partner_name}} को थोड़ी देर हो रही है।\n\n*नया अनुमानित समय:* {{new_eta}}\n\nअगर यह समय ठीक नहीं है तो यहाँ जवाब दें, हम समय बदल देंगे या दूसरा एक्सपर्ट भेज देंगे। 30 मिनट से ज़्यादा देरी होने पर आप बिना किसी चार्ज के कैंसल कर सकते हैं।\n– टीम {{brand}}"
+      }
+    },
+    {
+      "key": "customer.customer_unreachable",
+      "title": "Couldn't reach you",
+      "description": "The customer did not answer the call.",
+      "active": true,
+      "recipient": "customer",
+      "stage": "visit",
+      "partnerSafe": false,
+      "when": {
+        "orderStatuses": [
+          "pending",
+          "confirmed",
+          "rescheduled"
+        ]
+      },
+      "variables": [
+        "customer_name",
+        "service_name",
+        "booking_ref",
+        "service_date",
+        "support_phone",
+        "brand"
+      ],
+      "body": {
+        "en": "Hi {{customer_name}}, we tried calling you about your {{service_name}} booking ({{booking_ref}}) on {{service_date}} but couldn't reach you.\n\nPlease reply here or call {{support_phone}} so your expert can reach you on time.\n– Team {{brand}}",
+        "ml": "നമസ്കാരം {{customer_name}}, {{service_date}} ലെ നിങ്ങളുടെ {{service_name}} ബുക്കിംഗിനെ ({{booking_ref}}) കുറിച്ച് സംസാരിക്കാൻ ഞങ്ങൾ വിളിച്ചിരുന്നു, പക്ഷേ ലഭിച്ചില്ല.\n\nഎക്സ്പെർട്ടിന് കൃത്യസമയത്ത് നിങ്ങളെ ബന്ധപ്പെടാൻ ദയവായി ഇവിടെ മറുപടി നൽകുകയോ {{support_phone}} ൽ വിളിക്കുകയോ ചെയ്യുക.\n– ടീം {{brand}}",
+        "hi": "नमस्ते {{customer_name}}, हमने {{service_date}} की आपकी {{service_name}} बुकिंग ({{booking_ref}}) के बारे में आपको कॉल किया, लेकिन बात नहीं हो पाई।\n\nकृपया यहाँ जवाब दें या {{support_phone}} पर कॉल करें, ताकि एक्सपर्ट समय पर आपसे संपर्क कर सकें।\n– टीम {{brand}}"
+      }
+    },
+    {
+      "key": "customer.quotation_shared",
+      "title": "Quotation shared",
+      "description": "Send the saved quotation with items, total and validity.",
+      "active": true,
+      "recipient": "customer",
+      "stage": "quotation",
+      "partnerSafe": false,
+      "when": {
+        "orderStatuses": [
+          "pending",
+          "confirmed",
+          "rescheduled",
+          "in_progress"
+        ],
+        "quotationStatuses": [
+          "draft"
+        ],
+        "quotationVersion": "first"
+      },
+      "variables": [
+        "customer_name",
+        "service_name",
+        "booking_ref",
+        "quotation_version",
+        "quotation_items",
+        "quotation_total",
+        "quotation_valid_until",
+        "quotation_link",
+        "brand"
+      ],
+      "body": {
+        "en": "Hi {{customer_name}}, here is your quotation for {{service_name}} 📝\n*Booking ID:* {{booking_ref}} · *Quote v{{quotation_version}}*\n\n{{quotation_items}}\n\n*Total:* {{quotation_total}}\n*Valid till:* {{quotation_valid_until}}\n*Full quotation:* {{quotation_link?}}\n\nSpare parts are billed at actual market rates; if anything changes, we'll ask you again before going ahead.\nReply *YES* to approve, *NO* to decline, or *CALL* to talk to us.\n– Team {{brand}}",
+        "ml": "നമസ്കാരം {{customer_name}}, {{service_name}} നുള്ള നിങ്ങളുടെ ക്വട്ടേഷൻ ഇതാ 📝\n*ബുക്കിംഗ് ഐഡി:* {{booking_ref}} · *ക്വട്ടേഷൻ v{{quotation_version}}*\n\n{{quotation_items}}\n\n*ആകെ തുക:* {{quotation_total}}\n*സാധുത:* {{quotation_valid_until}} വരെ\n*പൂർണ്ണ ക്വട്ടേഷൻ:* {{quotation_link?}}\n\nസ്പെയർ പാർട്സിന് യഥാർത്ഥ വിപണി നിരക്കാണ് ഈടാക്കുക; എന്തെങ്കിലും മാറ്റമുണ്ടെങ്കിൽ തുടരുന്നതിന് മുമ്പ് വീണ്ടും നിങ്ങളുടെ അനുമതി ചോദിക്കും.\nഅംഗീകരിക്കാൻ *YES*, വേണ്ടെങ്കിൽ *NO*, സംസാരിക്കാൻ *CALL* എന്ന് മറുപടി നൽകൂ.\n– ടീം {{brand}}",
+        "hi": "नमस्ते {{customer_name}}, {{service_name}} के लिए आपका कोटेशन यह है 📝\n*बुकिंग आईडी:* {{booking_ref}} · *कोटेशन v{{quotation_version}}*\n\n{{quotation_items}}\n\n*कुल राशि:* {{quotation_total}}\n*मान्य:* {{quotation_valid_until}} तक\n*पूरा कोटेशन:* {{quotation_link?}}\n\nस्पेयर पार्ट्स का बिल असली बाज़ार दर पर बनेगा; कुछ भी बदलने पर हम आगे बढ़ने से पहले आपसे दोबारा पूछेंगे।\nमंज़ूरी के लिए *YES*, मना करने के लिए *NO*, या बात करने के लिए *CALL* लिखकर जवाब दें।\n– टीम {{brand}}"
+      }
+    },
+    {
+      "key": "customer.quotation_reminder",
+      "title": "Quotation reminder",
+      "description": "Follow up on a quotation the customer has not answered.",
+      "active": true,
+      "recipient": "customer",
+      "stage": "quotation",
+      "partnerSafe": false,
+      "when": {
+        "orderStatuses": [
+          "pending",
+          "confirmed",
+          "rescheduled",
+          "in_progress"
+        ],
+        "quotationStatuses": [
+          "sent",
+          "expired"
+        ]
+      },
+      "variables": [
+        "customer_name",
+        "quotation_total",
+        "service_name",
+        "booking_ref",
+        "quotation_valid_until",
+        "brand"
+      ],
+      "body": {
+        "en": "Hi {{customer_name}}, just checking — have you had a chance to review the quotation of {{quotation_total}} for your {{service_name}} (booking {{booking_ref}})?\n\nIt's valid till {{quotation_valid_until}}. Reply *YES* to go ahead, *NO* to skip, or *CALL* and we'll explain anything that's unclear.\n– Team {{brand}}",
+        "ml": "നമസ്കാരം {{customer_name}}, നിങ്ങളുടെ {{service_name}} (ബുക്കിംഗ് {{booking_ref}}) നുള്ള {{quotation_total}} ന്റെ ക്വട്ടേഷൻ പരിശോധിക്കാൻ സാധിച്ചോ?\n\nഇത് {{quotation_valid_until}} വരെ സാധുവാണ്. തുടരാൻ *YES*, വേണ്ടെങ്കിൽ *NO*, എന്തെങ്കിലും സംശയമുണ്ടെങ്കിൽ *CALL* എന്ന് മറുപടി നൽകൂ.\n– ടീം {{brand}}",
+        "hi": "नमस्ते {{customer_name}}, क्या आपने अपनी {{service_name}} (बुकिंग {{booking_ref}}) के लिए {{quotation_total}} का कोटेशन देख लिया?\n\nयह {{quotation_valid_until}} तक मान्य है। आगे बढ़ने के लिए *YES*, नहीं चाहिए तो *NO*, या कुछ समझना हो तो *CALL* लिखकर जवाब दें।\n– टीम {{brand}}"
+      }
+    },
+    {
+      "key": "customer.quotation_revised",
+      "title": "Quotation revised",
+      "description": "Send a revised quotation and what changed.",
+      "active": true,
+      "recipient": "customer",
+      "stage": "quotation",
+      "partnerSafe": false,
+      "when": {
+        "orderStatuses": [
+          "pending",
+          "confirmed",
+          "rescheduled",
+          "in_progress"
+        ],
+        "quotationStatuses": [
+          "draft"
+        ],
+        "quotationVersion": "revision"
+      },
+      "fields": [
+        {
+          "key": "change_reason",
+          "label": "What changed?",
+          "placeholder": "the expert found a second leak in the bathroom",
+          "required": true,
+          "type": "multiline"
+        }
+      ],
+      "variables": [
+        "customer_name",
+        "booking_ref",
+        "change_reason",
+        "quotation_items",
+        "quotation_total",
+        "previous_quotation_total",
+        "quotation_valid_until",
+        "quotation_link",
+        "brand"
+      ],
+      "body": {
+        "en": "Hi {{customer_name}}, we've revised the quotation for booking {{booking_ref}}: {{change_reason}}\n\n{{quotation_items}}\n\n*New total:* {{quotation_total}}\n*Previous total:* {{previous_quotation_total?}}\n*Valid till:* {{quotation_valid_until}}\n*Full quotation:* {{quotation_link?}}\n\nNothing extra is charged without your approval. Reply *YES* to approve or *NO* to decline.\n– Team {{brand}}",
+        "ml": "നമസ്കാരം {{customer_name}}, ബുക്കിംഗ് {{booking_ref}} ന്റെ ക്വട്ടേഷൻ പുതുക്കി: {{change_reason}}\n\n{{quotation_items}}\n\n*പുതിയ ആകെ തുക:* {{quotation_total}}\n*മുമ്പത്തെ തുക:* {{previous_quotation_total?}}\n*സാധുത:* {{quotation_valid_until}} വരെ\n*പൂർണ്ണ ക്വട്ടേഷൻ:* {{quotation_link?}}\n\nനിങ്ങളുടെ അനുമതിയില്ലാതെ അധിക തുക ഈടാക്കില്ല. അംഗീകരിക്കാൻ *YES*, വേണ്ടെങ്കിൽ *NO* എന്ന് മറുപടി നൽകൂ.\n– ടീം {{brand}}",
+        "hi": "नमस्ते {{customer_name}}, बुकिंग {{booking_ref}} का कोटेशन बदला गया है: {{change_reason}}\n\n{{quotation_items}}\n\n*नई कुल राशि:* {{quotation_total}}\n*पिछली राशि:* {{previous_quotation_total?}}\n*मान्य:* {{quotation_valid_until}} तक\n*पूरा कोटेशन:* {{quotation_link?}}\n\nआपकी मंज़ूरी के बिना कोई अतिरिक्त चार्ज नहीं लिया जाएगा। मंज़ूरी के लिए *YES* या मना करने के लिए *NO* लिखें।\n– टीम {{brand}}"
+      }
+    },
+    {
+      "key": "customer.quotation_approved",
+      "title": "Quotation approved",
+      "description": "Thank the customer and confirm the work schedule.",
+      "active": true,
+      "recipient": "customer",
+      "stage": "quotation",
+      "partnerSafe": false,
+      "when": {
+        "orderStatuses": [
+          "pending",
+          "confirmed",
+          "rescheduled",
+          "in_progress"
+        ],
+        "quotationStatuses": [
+          "approved"
+        ]
+      },
+      "fields": [
+        {
+          "key": "work_schedule",
+          "label": "Work schedule",
+          "placeholder": "Mon 2 Dec, 10:00 am – 4:00 pm",
+          "required": false,
+          "type": "text"
+        },
+        {
+          "key": "advance_amount",
+          "label": "Advance to pay",
+          "placeholder": "₹1,000",
+          "required": false,
+          "type": "text"
+        }
+      ],
+      "variables": [
+        "customer_name",
+        "quotation_total",
+        "service_name",
+        "booking_ref",
+        "work_schedule",
+        "advance_amount",
+        "partner_name",
+        "brand"
+      ],
+      "body": {
+        "en": "Thank you, {{customer_name}}! Your quotation of {{quotation_total}} for {{service_name}} (booking {{booking_ref}}) is approved ✅\n\n*Work scheduled:* {{work_schedule?}}\n*Advance to pay:* {{advance_amount?}}\n\n{{partner_name|Our expert}} will start as planned, and we'll keep you updated at every step.\n– Team {{brand}}",
+        "ml": "നന്ദി {{customer_name}}! {{service_name}} (ബുക്കിംഗ് {{booking_ref}}) നുള്ള {{quotation_total}} ന്റെ ക്വട്ടേഷൻ അംഗീകരിച്ചു ✅\n\n*ജോലി നിശ്ചയിച്ച സമയം:* {{work_schedule?}}\n*അടയ്ക്കേണ്ട അഡ്വാൻസ്:* {{advance_amount?}}\n\n{{partner_name|ഞങ്ങളുടെ എക്സ്പെർട്ട്}} നിശ്ചയിച്ചതുപോലെ ജോലി തുടങ്ങും; ഓരോ ഘട്ടത്തിലും ഞങ്ങൾ നിങ്ങളെ അറിയിക്കും.\n– ടീം {{brand}}",
+        "hi": "धन्यवाद {{customer_name}}! {{service_name}} (बुकिंग {{booking_ref}}) के लिए {{quotation_total}} का आपका कोटेशन मंज़ूर हो गया है ✅\n\n*काम का समय:* {{work_schedule?}}\n*एडवांस राशि:* {{advance_amount?}}\n\n{{partner_name|हमारे एक्सपर्ट}} तय समय पर काम शुरू करेंगे, और हम हर कदम पर आपको अपडेट देते रहेंगे।\n– टीम {{brand}}"
+      }
+    },
+    {
+      "key": "customer.quotation_declined",
+      "title": "Quotation declined",
+      "description": "Confirm no work will be done and what is payable.",
+      "active": true,
+      "recipient": "customer",
+      "stage": "quotation",
+      "partnerSafe": false,
+      "when": {
+        "orderStatuses": [
+          "pending",
+          "confirmed",
+          "in_progress",
+          "completed",
+          "cancelled",
+          "rescheduled"
+        ],
+        "quotationStatuses": [
+          "declined"
+        ]
+      },
+      "variables": [
+        "customer_name",
+        "booking_ref",
+        "visit_charge",
+        "brand"
+      ],
+      "body": {
+        "en": "Hi {{customer_name}}, we've noted that you don't want to go ahead with the quotation for booking {{booking_ref}}. No work will be done.\n\n*Inspection / visit charge payable:* {{visit_charge?}}\n\nIf you change your mind or would like a revised quote, just reply here — we're happy to help.\n– Team {{brand}}",
+        "ml": "നമസ്കാരം {{customer_name}}, ബുക്കിംഗ് {{booking_ref}} ന്റെ ക്വട്ടേഷനുമായി മുന്നോട്ട് പോകേണ്ടെന്ന് നിങ്ങൾ അറിയിച്ചത് രേഖപ്പെടുത്തി. ജോലി ഒന്നും ചെയ്യില്ല.\n\n*അടയ്ക്കേണ്ട പരിശോധന / വിസിറ്റ് ചാർജ്:* {{visit_charge?}}\n\nമനസ്സ് മാറിയാലോ പുതുക്കിയ ക്വട്ടേഷൻ വേണമെങ്കിലോ ഇവിടെ മറുപടി നൽകൂ — സഹായിക്കാൻ ഞങ്ങൾ സന്തോഷത്തോടെ തയ്യാർ.\n– ടീം {{brand}}",
+        "hi": "नमस्ते {{customer_name}}, हमने नोट कर लिया है कि आप बुकिंग {{booking_ref}} के कोटेशन के साथ आगे नहीं बढ़ना चाहते। कोई काम नहीं किया जाएगा।\n\n*देय जाँच / विज़िट चार्ज:* {{visit_charge?}}\n\nअगर आपका मन बदले या आप नया कोटेशन चाहें, तो बस यहाँ जवाब दें — हम खुशी से मदद करेंगे।\n– टीम {{brand}}"
+      }
+    },
+    {
+      "key": "customer.spare_parts_ordered",
+      "title": "Spare parts ordered",
+      "description": "Parts are on order; share the expected next visit.",
+      "active": true,
+      "recipient": "customer",
+      "stage": "quotation",
+      "partnerSafe": false,
+      "when": {
+        "orderStatuses": [
+          "confirmed",
+          "in_progress",
+          "rescheduled"
+        ],
+        "quotationStatuses": [
+          "approved"
+        ]
+      },
+      "fields": [
+        {
+          "key": "expected_date",
+          "label": "Expected next visit",
+          "placeholder": "Wed, 4 Dec",
+          "required": true,
+          "type": "text"
+        }
+      ],
+      "variables": [
+        "customer_name",
+        "service_name",
+        "booking_ref",
+        "expected_date",
+        "partner_name",
+        "brand"
+      ],
+      "body": {
+        "en": "Hi {{customer_name}}, thanks for approving. The spare parts for your {{service_name}} ({{booking_ref}}) have been ordered 📦\n\nExpected next visit: {{expected_date}}. We'll confirm the exact time before {{partner_name|our expert}} comes back.\n– Team {{brand}}",
+        "ml": "നമസ്കാരം {{customer_name}}, അംഗീകരിച്ചതിന് നന്ദി. നിങ്ങളുടെ {{service_name}} ({{booking_ref}}) നുള്ള സ്പെയർ പാർട്സ് ഓർഡർ ചെയ്തു 📦\n\nഅടുത്ത സന്ദർശനം പ്രതീക്ഷിക്കുന്നത്: {{expected_date}}. {{partner_name|ഞങ്ങളുടെ എക്സ്പെർട്ട്}} തിരികെ വരുന്നതിന് മുമ്പ് കൃത്യ സമയം അറിയിക്കും.\n– ടീം {{brand}}",
+        "hi": "नमस्ते {{customer_name}}, मंज़ूरी देने के लिए धन्यवाद। आपकी {{service_name}} ({{booking_ref}}) के स्पेयर पार्ट्स ऑर्डर कर दिए गए हैं 📦\n\nअगली विज़िट की संभावित तारीख: {{expected_date}}। {{partner_name|हमारे एक्सपर्ट}} के दोबारा आने से पहले हम सही समय बता देंगे।\n– टीम {{brand}}"
+      }
+    },
+    {
+      "key": "customer.job_completed_payment",
+      "title": "Job completed – payment due",
+      "description": "Confirm completion and share the amount and payment link.",
+      "active": true,
+      "recipient": "customer",
+      "stage": "completion",
+      "partnerSafe": false,
+      "when": {
+        "orderStatuses": [
+          "completed"
+        ]
+      },
+      "fields": [
+        {
+          "key": "amount_due",
+          "label": "Amount due",
+          "placeholder": "₹1,499",
+          "required": true,
+          "type": "text",
+          "prefill": [
+            "quotation_total",
+            "price"
+          ]
+        },
+        {
+          "key": "payment_link",
+          "label": "Payment link",
+          "placeholder": "https://pay.joboy.in/…",
+          "required": false,
+          "type": "text"
+        }
+      ],
+      "variables": [
+        "customer_name",
+        "service_name",
+        "booking_ref",
+        "amount_due",
+        "payment_link",
+        "brand"
+      ],
+      "body": {
+        "en": "Hi {{customer_name}}, your {{service_name}} is complete ✅ (booking {{booking_ref}})\n\n*Amount due:* {{amount_due}}\n*Pay online:* {{payment_link?}}\n\nYou can also pay by UPI or card in the {{brand}} app. Your invoice will be in the app's Order History and in your email.\n– Team {{brand}}",
+        "ml": "നമസ്കാരം {{customer_name}}, നിങ്ങളുടെ {{service_name}} പൂർത്തിയായി ✅ (ബുക്കിംഗ് {{booking_ref}})\n\n*അടയ്ക്കേണ്ട തുക:* {{amount_due}}\n*ഓൺലൈനായി അടയ്ക്കാൻ:* {{payment_link?}}\n\n{{brand}} ആപ്പിൽ UPI അല്ലെങ്കിൽ കാർഡ് വഴിയും അടയ്ക്കാം. ഇൻവോയ്സ് ആപ്പിലെ Order History യിലും നിങ്ങളുടെ ഇമെയിലിലും ലഭിക്കും.\n– ടീം {{brand}}",
+        "hi": "नमस्ते {{customer_name}}, आपकी {{service_name}} पूरी हो गई है ✅ (बुकिंग {{booking_ref}})\n\n*देय राशि:* {{amount_due}}\n*ऑनलाइन भुगतान:* {{payment_link?}}\n\nआप {{brand}} ऐप में UPI या कार्ड से भी भुगतान कर सकते हैं। आपका इनवॉइस ऐप की Order History और आपके ईमेल में मिलेगा।\n– टीम {{brand}}"
+      }
+    },
+    {
+      "key": "customer.payment_reminder",
+      "title": "Payment reminder",
+      "description": "Gently remind the customer of a pending payment.",
+      "active": true,
+      "recipient": "customer",
+      "stage": "completion",
+      "partnerSafe": false,
+      "when": {
+        "orderStatuses": [
+          "completed"
+        ]
+      },
+      "fields": [
+        {
+          "key": "amount_due",
+          "label": "Amount due",
+          "placeholder": "₹1,499",
+          "required": true,
+          "type": "text",
+          "prefill": [
+            "quotation_total",
+            "price"
+          ]
+        },
+        {
+          "key": "payment_link",
+          "label": "Payment link",
+          "placeholder": "https://pay.joboy.in/…",
+          "required": false,
+          "type": "text"
+        }
+      ],
+      "variables": [
+        "customer_name",
+        "amount_due",
+        "service_name",
+        "service_date",
+        "booking_ref",
+        "payment_link",
+        "brand"
+      ],
+      "body": {
+        "en": "Hi {{customer_name}}, a gentle reminder that {{amount_due}} is pending for your {{service_name}} on {{service_date}} (booking {{booking_ref}}).\n\n*Pay here:* {{payment_link?}}\n\nAlready paid? Please ignore this, or reply with the transaction reference and we'll update it.\n– Team {{brand}}",
+        "ml": "നമസ്കാരം {{customer_name}}, {{service_date}} ലെ നിങ്ങളുടെ {{service_name}} (ബുക്കിംഗ് {{booking_ref}}) നുള്ള {{amount_due}} ഇനിയും അടയ്ക്കാനുണ്ടെന്ന് ഓർമ്മിപ്പിക്കുന്നു.\n\n*ഇവിടെ അടയ്ക്കാം:* {{payment_link?}}\n\nഇതിനകം അടച്ചെങ്കിൽ ഈ സന്ദേശം അവഗണിക്കുക, അല്ലെങ്കിൽ ട്രാൻസാക്ഷൻ റഫറൻസ് മറുപടിയായി അയക്കൂ; ഞങ്ങൾ അപ്ഡേറ്റ് ചെയ്യാം.\n– ടീം {{brand}}",
+        "hi": "नमस्ते {{customer_name}}, याद दिला दें कि {{service_date}} की आपकी {{service_name}} (बुकिंग {{booking_ref}}) के {{amount_due}} अभी बाकी हैं।\n\n*यहाँ भुगतान करें:* {{payment_link?}}\n\nअगर भुगतान हो चुका है तो इस संदेश को नज़रअंदाज़ करें, या ट्रांज़ैक्शन रेफ़रेंस भेजें, हम अपडेट कर देंगे।\n– टीम {{brand}}"
+      }
+    },
+    {
+      "key": "customer.payment_received",
+      "title": "Payment received",
+      "description": "Thank the customer and explain the warranty.",
+      "active": true,
+      "recipient": "customer",
+      "stage": "completion",
+      "partnerSafe": false,
+      "when": {
+        "orderStatuses": [
+          "completed"
+        ]
+      },
+      "fields": [
+        {
+          "key": "amount_paid",
+          "label": "Amount received",
+          "placeholder": "₹1,499",
+          "required": true,
+          "type": "text",
+          "prefill": [
+            "quotation_total",
+            "price"
+          ]
+        },
+        {
+          "key": "warranty_days",
+          "label": "Warranty (days)",
+          "placeholder": "30",
+          "required": true,
+          "type": "text",
+          "default": "30"
+        }
+      ],
+      "variables": [
+        "customer_name",
+        "amount_paid",
+        "booking_ref",
+        "brand",
+        "warranty_days"
+      ],
+      "body": {
+        "en": "Thank you, {{customer_name}}! We've received {{amount_paid}} for booking {{booking_ref}} 🙏\n\nYour service is covered by {{brand}}'s {{warranty_days}}-day workmanship warranty. Keep your job card or invoice, and reply here if the same issue comes back.\n– Team {{brand}}",
+        "ml": "നന്ദി {{customer_name}}! ബുക്കിംഗ് {{booking_ref}} നുള്ള {{amount_paid}} ലഭിച്ചു 🙏\n\nനിങ്ങളുടെ സേവനത്തിന് {{brand}} ന്റെ {{warranty_days}} ദിവസത്തെ വർക്ക്മാൻഷിപ്പ് വാറന്റി ഉണ്ട്. ജോബ് കാർഡ് അല്ലെങ്കിൽ ഇൻവോയ്സ് സൂക്ഷിക്കുക; അതേ പ്രശ്നം വീണ്ടും വന്നാൽ ഇവിടെ മറുപടി നൽകൂ.\n– ടീം {{brand}}",
+        "hi": "धन्यवाद {{customer_name}}! बुकिंग {{booking_ref}} के लिए हमें {{amount_paid}} मिल गए हैं 🙏\n\nआपकी सेवा पर {{brand}} की {{warranty_days}} दिन की वर्कमैनशिप वारंटी है। अपना जॉब कार्ड या इनवॉइस संभालकर रखें, और वही समस्या दोबारा आए तो यहाँ जवाब दें।\n– टीम {{brand}}"
+      }
+    },
+    {
+      "key": "customer.feedback_request",
+      "title": "Feedback request",
+      "description": "Ask the customer to rate the service from 1 to 5.",
+      "active": true,
+      "recipient": "customer",
+      "stage": "completion",
+      "partnerSafe": false,
+      "when": {
+        "orderStatuses": [
+          "completed"
+        ]
+      },
+      "variables": [
+        "customer_name",
+        "service_name",
+        "booking_ref",
+        "brand"
+      ],
+      "body": {
+        "en": "Hi {{customer_name}}, how was your {{service_name}} experience (booking {{booking_ref}})?\n\nPlease rate us from 1 to 5 ⭐ by replying with a number. Your feedback helps us keep {{brand}} reliable for everyone.\n– Team {{brand}}",
+        "ml": "നമസ്കാരം {{customer_name}}, നിങ്ങളുടെ {{service_name}} അനുഭവം (ബുക്കിംഗ് {{booking_ref}}) എങ്ങനെയുണ്ടായിരുന്നു?\n\n1 മുതൽ 5 വരെയുള്ള ഒരു നമ്പർ മറുപടിയായി അയച്ച് റേറ്റ് ചെയ്യൂ ⭐ നിങ്ങളുടെ അഭിപ്രായം {{brand}} എല്ലാവർക്കും വിശ്വസനീയമാക്കാൻ സഹായിക്കും.\n– ടീം {{brand}}",
+        "hi": "नमस्ते {{customer_name}}, आपकी {{service_name}} (बुकिंग {{booking_ref}}) का अनुभव कैसा रहा?\n\nकृपया 1 से 5 तक कोई नंबर लिखकर हमें रेटिंग दें ⭐ आपकी राय से हम {{brand}} को सबके लिए भरोसेमंद बनाए रखते हैं।\n– टीम {{brand}}"
+      }
+    },
+    {
+      "key": "customer.reschedule_confirmed",
+      "title": "Reschedule confirmed",
+      "description": "Confirm the new date and time after rescheduling.",
+      "active": true,
+      "recipient": "customer",
+      "stage": "changes",
+      "partnerSafe": false,
+      "when": {
+        "orderStatuses": [
+          "rescheduled",
+          "confirmed"
+        ]
+      },
+      "variables": [
+        "customer_name",
+        "service_name",
+        "booking_ref",
+        "service_date",
+        "service_time",
+        "brand"
+      ],
+      "body": {
+        "en": "Hi {{customer_name}}, your {{service_name}} booking ({{booking_ref}}) has been rescheduled 📅\n\n*New date:* {{service_date}}\n*New time:* {{service_time}}\n\nWe'll remind you before the visit. Reply here if you need any other change.\n– Team {{brand}}",
+        "ml": "നമസ്കാരം {{customer_name}}, നിങ്ങളുടെ {{service_name}} ബുക്കിംഗ് ({{booking_ref}}) പുതിയ സമയത്തേക്ക് മാറ്റി 📅\n\n*പുതിയ തീയതി:* {{service_date}}\n*പുതിയ സമയം:* {{service_time}}\n\nസന്ദർശനത്തിന് മുമ്പ് ഓർമ്മിപ്പിക്കും. മറ്റെന്തെങ്കിലും മാറ്റം വേണമെങ്കിൽ ഇവിടെ മറുപടി നൽകൂ.\n– ടീം {{brand}}",
+        "hi": "नमस्ते {{customer_name}}, आपकी {{service_name}} बुकिंग ({{booking_ref}}) का समय बदल दिया गया है 📅\n\n*नई तारीख:* {{service_date}}\n*नया समय:* {{service_time}}\n\nविज़िट से पहले हम आपको याद दिलाएंगे। कोई और बदलाव चाहिए तो यहाँ जवाब दें।\n– टीम {{brand}}"
+      }
+    },
+    {
+      "key": "customer.reschedule_needed",
+      "title": "We need to reschedule",
+      "description": "Joboy has to move the visit; offer two other times.",
+      "active": true,
+      "recipient": "customer",
+      "stage": "changes",
+      "partnerSafe": false,
+      "when": {
+        "orderStatuses": [
+          "pending",
+          "confirmed",
+          "rescheduled"
+        ]
+      },
+      "fields": [
+        {
+          "key": "reason",
+          "label": "Reason",
+          "placeholder": "the expert is unwell",
+          "required": true,
+          "type": "text"
+        },
+        {
+          "key": "alt_slot_1",
+          "label": "First alternative slot",
+          "placeholder": "Tomorrow, 10:00 am",
+          "required": true,
+          "type": "text"
+        },
+        {
+          "key": "alt_slot_2",
+          "label": "Second alternative slot",
+          "placeholder": "Tomorrow, 4:00 pm",
+          "required": true,
+          "type": "text"
+        }
+      ],
+      "variables": [
+        "customer_name",
+        "service_name",
+        "service_date",
+        "booking_ref",
+        "reason",
+        "alt_slot_1",
+        "alt_slot_2",
+        "brand"
+      ],
+      "body": {
+        "en": "Hi {{customer_name}}, we're sorry — we need to move your {{service_name}} visit on {{service_date}} ({{booking_ref}}) because {{reason}}.\n\nAvailable slots:\n1️⃣ {{alt_slot_1}}\n2️⃣ {{alt_slot_2}}\n\nReply 1 or 2, or suggest a time that suits you. Sorry for the inconvenience.\n– Team {{brand}}",
+        "ml": "നമസ്കാരം {{customer_name}}, ക്ഷമിക്കണം — {{reason}} കാരണം {{service_date}} ലെ നിങ്ങളുടെ {{service_name}} സന്ദർശനം ({{booking_ref}}) മാറ്റേണ്ടി വന്നിരിക്കുന്നു.\n\nലഭ്യമായ സമയങ്ങൾ:\n1️⃣ {{alt_slot_1}}\n2️⃣ {{alt_slot_2}}\n\n1 അല്ലെങ്കിൽ 2 എന്ന് മറുപടി നൽകൂ, അല്ലെങ്കിൽ സൗകര്യമുള്ള സമയം പറയൂ. ബുദ്ധിമുട്ടിന് ക്ഷമിക്കണം.\n– ടീം {{brand}}",
+        "hi": "नमस्ते {{customer_name}}, माफ़ कीजिए — {{reason}} की वजह से हमें {{service_date}} की आपकी {{service_name}} विज़िट ({{booking_ref}}) का समय बदलना होगा।\n\nउपलब्ध समय:\n1️⃣ {{alt_slot_1}}\n2️⃣ {{alt_slot_2}}\n\n1 या 2 लिखकर जवाब दें, या अपनी सुविधा का समय बताएं। असुविधा के लिए खेद है।\n– टीम {{brand}}"
+      }
+    },
+    {
+      "key": "customer.cancellation_confirmed",
+      "title": "Cancellation confirmed",
+      "description": "Confirm a customer's cancellation and the refund rule.",
+      "active": true,
+      "recipient": "customer",
+      "stage": "changes",
+      "partnerSafe": false,
+      "when": {
+        "orderStatuses": [
+          "cancelled"
+        ]
+      },
+      "variables": [
+        "customer_name",
+        "service_name",
+        "booking_ref",
+        "service_date",
+        "brand"
+      ],
+      "body": {
+        "en": "Hi {{customer_name}}, your {{service_name}} booking ({{booking_ref}}) for {{service_date}} has been cancelled as requested.\n\nIf you paid online, any eligible refund will be credited to your {{brand}} wallet within 48 hours (excluding holidays). Whenever you need us again, just message here 👋\n– Team {{brand}}",
+        "ml": "നമസ്കാരം {{customer_name}}, {{service_date}} ലെ നിങ്ങളുടെ {{service_name}} ബുക്കിംഗ് ({{booking_ref}}) ആവശ്യപ്പെട്ടതുപോലെ റദ്ദാക്കി.\n\nഓൺലൈനായി പണം അടച്ചിട്ടുണ്ടെങ്കിൽ, അർഹമായ റീഫണ്ട് 48 മണിക്കൂറിനുള്ളിൽ (അവധി ദിവസങ്ങൾ ഒഴികെ) നിങ്ങളുടെ {{brand}} വാലറ്റിൽ ക്രെഡിറ്റ് ചെയ്യും. വീണ്ടും ആവശ്യമുള്ളപ്പോൾ ഇവിടെ സന്ദേശം അയച്ചാൽ മതി 👋\n– ടീം {{brand}}",
+        "hi": "नमस्ते {{customer_name}}, {{service_date}} की आपकी {{service_name}} बुकिंग ({{booking_ref}}) आपके अनुरोध पर कैंसल कर दी गई है।\n\nअगर आपने ऑनलाइन भुगतान किया था, तो लागू रिफ़ंड 48 घंटे में (छुट्टियों को छोड़कर) आपके {{brand}} वॉलेट में आ जाएगा। जब भी ज़रूरत हो, बस यहाँ मैसेज करें 👋\n– टीम {{brand}}"
+      }
+    },
+    {
+      "key": "customer.cancelled_by_us",
+      "title": "Cancelled by us",
+      "description": "Joboy has to cancel (no partner available, overbooking).",
+      "active": true,
+      "recipient": "customer",
+      "stage": "changes",
+      "partnerSafe": false,
+      "when": {
+        "orderStatuses": [
+          "cancelled"
+        ]
+      },
+      "fields": [
+        {
+          "key": "reason",
+          "label": "Reason",
+          "placeholder": "no service expert is available in your area on that day",
+          "required": true,
+          "type": "text"
+        }
+      ],
+      "variables": [
+        "customer_name",
+        "service_name",
+        "booking_ref",
+        "service_date",
+        "reason",
+        "brand"
+      ],
+      "body": {
+        "en": "Hi {{customer_name}}, we're really sorry — we have to cancel your {{service_name}} booking ({{booking_ref}}) on {{service_date}} because {{reason}}.\n\nNo cancellation charge applies. Reply *REBOOK* and we'll find you the next available slot right away.\n– Team {{brand}}",
+        "ml": "നമസ്കാരം {{customer_name}}, ഞങ്ങൾ ആത്മാർത്ഥമായി ക്ഷമ ചോദിക്കുന്നു — {{reason}} കാരണം {{service_date}} ലെ നിങ്ങളുടെ {{service_name}} ബുക്കിംഗ് ({{booking_ref}}) റദ്ദാക്കേണ്ടി വന്നിരിക്കുന്നു.\n\nറദ്ദാക്കൽ ചാർജ് ഒന്നും ഈടാക്കില്ല. *REBOOK* എന്ന് മറുപടി നൽകിയാൽ അടുത്ത ലഭ്യമായ സമയം ഉടൻ കണ്ടെത്തിത്തരാം.\n– ടീം {{brand}}",
+        "hi": "नमस्ते {{customer_name}}, हमें बहुत खेद है — {{reason}} की वजह से हमें {{service_date}} की आपकी {{service_name}} बुकिंग ({{booking_ref}}) कैंसल करनी पड़ रही है।\n\nकोई कैंसलेशन चार्ज नहीं लगेगा। *REBOOK* लिखकर जवाब दें, हम तुरंत अगला उपलब्ध समय ढूंढ देंगे।\n– टीम {{brand}}"
+      }
+    },
+    {
+      "key": "customer.refund_processed",
+      "title": "Refund processed",
+      "description": "Confirm a refund to the Joboy wallet.",
+      "active": true,
+      "recipient": "customer",
+      "stage": "changes",
+      "partnerSafe": false,
+      "when": {
+        "orderStatuses": [
+          "cancelled",
+          "completed"
+        ]
+      },
+      "fields": [
+        {
+          "key": "refund_amount",
+          "label": "Refund amount",
+          "placeholder": "₹499",
+          "required": true,
+          "type": "text",
+          "prefill": [
+            "price"
+          ]
+        }
+      ],
+      "variables": [
+        "customer_name",
+        "refund_amount",
+        "booking_ref",
+        "brand",
+        "support_email",
+        "support_phone"
+      ],
+      "body": {
+        "en": "Hi {{customer_name}}, your refund of {{refund_amount}} for booking {{booking_ref}} has been processed to your {{brand}} wallet 💰\n\nIt should reflect within 48 hours (excluding holidays). Questions? Write to {{support_email}} or call {{support_phone}}.\n– Team {{brand}}",
+        "ml": "നമസ്കാരം {{customer_name}}, ബുക്കിംഗ് {{booking_ref}} നുള്ള {{refund_amount}} റീഫണ്ട് നിങ്ങളുടെ {{brand}} വാലറ്റിലേക്ക് പ്രോസസ് ചെയ്തു 💰\n\n48 മണിക്കൂറിനുള്ളിൽ (അവധി ദിവസങ്ങൾ ഒഴികെ) ഇത് കാണാം. സംശയങ്ങൾക്ക് {{support_email}} ലേക്ക് എഴുതുകയോ {{support_phone}} ൽ വിളിക്കുകയോ ചെയ്യുക.\n– ടീം {{brand}}",
+        "hi": "नमस्ते {{customer_name}}, बुकिंग {{booking_ref}} का {{refund_amount}} का रिफ़ंड आपके {{brand}} वॉलेट में प्रोसेस कर दिया गया है 💰\n\nयह 48 घंटे में (छुट्टियों को छोड़कर) दिखने लगेगा। कोई सवाल हो तो {{support_email}} पर लिखें या {{support_phone}} पर कॉल करें।\n– टीम {{brand}}"
+      }
+    },
+    {
+      "key": "customer.complaint_acknowledged",
+      "title": "Complaint registered",
+      "description": "Acknowledge a complaint with its reference.",
+      "active": true,
+      "recipient": "customer",
+      "stage": "issues",
+      "partnerSafe": false,
+      "when": {
+        "orderStatuses": [
+          "completed",
+          "in_progress"
+        ]
+      },
+      "fields": [
+        {
+          "key": "complaint_ref",
+          "label": "Complaint reference",
+          "placeholder": "CM-LEAK01",
+          "required": true,
+          "type": "text"
+        }
+      ],
+      "variables": [
+        "customer_name",
+        "service_name",
+        "booking_ref",
+        "complaint_ref",
+        "brand"
+      ],
+      "body": {
+        "en": "Hi {{customer_name}}, we're sorry about the trouble with your {{service_name}} (booking {{booking_ref}}).\n\nYour complaint is registered as *{{complaint_ref}}*. Our team will get back to you within 24 hours.\n– Team {{brand}}",
+        "ml": "നമസ്കാരം {{customer_name}}, നിങ്ങളുടെ {{service_name}} (ബുക്കിംഗ് {{booking_ref}}) ലുണ്ടായ ബുദ്ധിമുട്ടിൽ ഞങ്ങൾ ഖേദിക്കുന്നു.\n\nനിങ്ങളുടെ പരാതി *{{complaint_ref}}* എന്ന നമ്പറിൽ രജിസ്റ്റർ ചെയ്തു. 24 മണിക്കൂറിനുള്ളിൽ ഞങ്ങളുടെ ടീം ബന്ധപ്പെടും.\n– ടീം {{brand}}",
+        "hi": "नमस्ते {{customer_name}}, आपकी {{service_name}} (बुकिंग {{booking_ref}}) में हुई परेशानी के लिए हमें खेद है।\n\nआपकी शिकायत *{{complaint_ref}}* नंबर से दर्ज कर ली गई है। हमारी टीम 24 घंटे के अंदर आपसे संपर्क करेगी।\n– टीम {{brand}}"
+      }
+    },
+    {
+      "key": "customer.warranty_revisit",
+      "title": "Free warranty revisit",
+      "description": "Schedule a free revisit within the warranty period.",
+      "active": true,
+      "recipient": "customer",
+      "stage": "issues",
+      "partnerSafe": false,
+      "when": {
+        "orderStatuses": [
+          "completed"
+        ],
+        "requiresPartner": true
+      },
+      "fields": [
+        {
+          "key": "revisit_date",
+          "label": "Revisit date",
+          "placeholder": "Thu, 5 Dec",
+          "required": true,
+          "type": "text"
+        },
+        {
+          "key": "revisit_time",
+          "label": "Revisit time",
+          "placeholder": "10:00 am",
+          "required": true,
+          "type": "text"
+        }
+      ],
+      "variables": [
+        "customer_name",
+        "service_name",
+        "booking_ref",
+        "revisit_date",
+        "revisit_time",
+        "partner_name",
+        "brand"
+      ],
+      "body": {
+        "en": "Hi {{customer_name}}, we've scheduled a free warranty revisit for your {{service_name}} (booking {{booking_ref}}) 🔧\n\n*Date:* {{revisit_date}}\n*Time:* {{revisit_time}}\n*Expert:* {{partner_name}}\n\nPlease keep your job card or invoice handy. The warranty covers the issue fixed in the original job.\n– Team {{brand}}",
+        "ml": "നമസ്കാരം {{customer_name}}, നിങ്ങളുടെ {{service_name}} (ബുക്കിംഗ് {{booking_ref}}) നായി സൗജന്യ വാറന്റി റീവിസിറ്റ് നിശ്ചയിച്ചു 🔧\n\n*തീയതി:* {{revisit_date}}\n*സമയം:* {{revisit_time}}\n*എക്സ്പെർട്ട്:* {{partner_name}}\n\nജോബ് കാർഡ് അല്ലെങ്കിൽ ഇൻവോയ്സ് കയ്യിൽ കരുതുക. ആദ്യ ജോലിയിൽ പരിഹരിച്ച പ്രശ്നത്തിനാണ് വാറന്റി ബാധകം.\n– ടീം {{brand}}",
+        "hi": "नमस्ते {{customer_name}}, आपकी {{service_name}} (बुकिंग {{booking_ref}}) के लिए मुफ़्त वारंटी विज़िट तय कर दी गई है 🔧\n\n*तारीख:* {{revisit_date}}\n*समय:* {{revisit_time}}\n*एक्सपर्ट:* {{partner_name}}\n\nकृपया अपना जॉब कार्ड या इनवॉइस तैयार रखें। वारंटी उसी समस्या पर लागू है जो पिछले काम में ठीक की गई थी।\n– टीम {{brand}}"
+      }
+    },
+    {
+      "key": "customer.complaint_resolved",
+      "title": "Issue resolved",
+      "description": "Check the customer is happy after a fix.",
+      "active": true,
+      "recipient": "customer",
+      "stage": "issues",
+      "partnerSafe": false,
+      "when": {
+        "orderStatuses": [
+          "completed"
+        ]
+      },
+      "variables": [
+        "customer_name",
+        "booking_ref",
+        "brand"
+      ],
+      "body": {
+        "en": "Hi {{customer_name}}, we've marked the issue on booking {{booking_ref}} as resolved.\n\nIs everything working well now? Reply *YES* if you're happy, or tell us what's still wrong and we'll fix it.\n– Team {{brand}}",
+        "ml": "നമസ്കാരം {{customer_name}}, ബുക്കിംഗ് {{booking_ref}} ലെ പ്രശ്നം പരിഹരിച്ചതായി ഞങ്ങൾ രേഖപ്പെടുത്തി.\n\nഇപ്പോൾ എല്ലാം ശരിയായി പ്രവർത്തിക്കുന്നുണ്ടോ? തൃപ്തിയുണ്ടെങ്കിൽ *YES* എന്ന് മറുപടി നൽകൂ, അല്ലെങ്കിൽ ഇനിയും എന്താണ് പ്രശ്നമെന്ന് പറയൂ — ഞങ്ങൾ പരിഹരിക്കാം.\n– ടീം {{brand}}",
+        "hi": "नमस्ते {{customer_name}}, हमने बुकिंग {{booking_ref}} की समस्या को हल के रूप में दर्ज कर लिया है।\n\nक्या अब सब ठीक चल रहा है? संतुष्ट हैं तो *YES* लिखें, या बताएं कि अभी भी क्या गड़बड़ है — हम उसे ठीक करेंगे।\n– टीम {{brand}}"
+      }
+    },
+    {
+      "key": "customer.rate_chart",
+      "title": "Rate chart",
+      "description": "Share the service's rates: a short summary plus the full chart link.",
+      "active": true,
+      "recipient": "customer",
+      "stage": "info",
+      "partnerSafe": false,
+      "when": {},
+      "variables": [
+        "customer_name",
+        "service_name",
+        "rate_summary",
+        "rate_chart_link",
+        "brand"
+      ],
+      "body": {
+        "en": "Hi {{customer_name}}, here are the rates for {{service_name}} 💰\n\n{{rate_summary?}}\n\n*Full rate chart:* {{rate_chart_link}}\n\nA visit charge applies on the first visit. Spare parts are billed at actual market rates, and custom work is quoted before we start.\n– Team {{brand}}",
+        "ml": "നമസ്കാരം {{customer_name}}, {{service_name}} ന്റെ നിരക്കുകൾ ഇതാ 💰\n\n{{rate_summary?}}\n\n*പൂർണ്ണ റേറ്റ് ചാർട്ട്:* {{rate_chart_link}}\n\nആദ്യ സന്ദർശനത്തിന് വിസിറ്റ് ചാർജ് ബാധകമാണ്. സ്പെയർ പാർട്സിന് യഥാർത്ഥ വിപണി നിരക്ക് ഈടാക്കും; പ്രത്യേക ജോലികൾക്ക് തുടങ്ങുന്നതിന് മുമ്പ് ക്വട്ടേഷൻ നൽകും.\n– ടീം {{brand}}",
+        "hi": "नमस्ते {{customer_name}}, {{service_name}} के रेट ये हैं 💰\n\n{{rate_summary?}}\n\n*पूरा रेट चार्ट:* {{rate_chart_link}}\n\nपहली विज़िट पर विज़िट चार्ज लगता है। स्पेयर पार्ट्स असली बाज़ार दर पर लगते हैं, और खास काम के लिए शुरू करने से पहले कोटेशन दिया जाता है।\n– टीम {{brand}}"
+      }
+    },
+    {
+      "key": "customer.terms_and_conditions",
+      "title": "Terms & conditions",
+      "description": "Key booking terms with the full T&C and cancellation links.",
+      "active": true,
+      "recipient": "customer",
+      "stage": "info",
+      "partnerSafe": false,
+      "when": {},
+      "variables": [
+        "customer_name",
+        "brand",
+        "booking_ref",
+        "terms_link",
+        "cancellation_policy_link"
+      ],
+      "body": {
+        "en": "Hi {{customer_name}}, here are the key terms for your {{brand}} booking {{booking_ref}} 📄\n\n• A visit charge applies on the expert's first visit\n• Extra work or spare parts only after your approval\n• Free cancel / reschedule up to 30 minutes before your slot\n• Workmanship warranty of 30–60 days depending on the service (keep your job card / invoice)\n• Pay via the {{brand}} app, UPI or card; the invoice comes to your email\n• Refunds for online payments go to your {{brand}} wallet within 48 hours\n\n*Terms & conditions:* {{terms_link}}\n*Cancellation policy:* {{cancellation_policy_link?}}\n– Team {{brand}}",
+        "ml": "നമസ്കാരം {{customer_name}}, നിങ്ങളുടെ {{brand}} ബുക്കിംഗ് {{booking_ref}} ന്റെ പ്രധാന നിബന്ധനകൾ 📄\n\n• എക്സ്പെർട്ടിന്റെ ആദ്യ സന്ദർശനത്തിന് വിസിറ്റ് ചാർജ് ബാധകമാണ്\n• അധിക ജോലിയും സ്പെയർ പാർട്സും നിങ്ങളുടെ അനുമതിക്ക് ശേഷം മാത്രം\n• സ്ലോട്ടിന് 30 മിനിറ്റ് മുമ്പ് വരെ സൗജന്യമായി റദ്ദാക്കാം / സമയം മാറ്റാം\n• സേവനമനുസരിച്ച് 30–60 ദിവസത്തെ വർക്ക്മാൻഷിപ്പ് വാറന്റി (ജോബ് കാർഡ് / ഇൻവോയ്സ് സൂക്ഷിക്കുക)\n• {{brand}} ആപ്പ്, UPI അല്ലെങ്കിൽ കാർഡ് വഴി പണം അടയ്ക്കാം; ഇൻവോയ്സ് ഇമെയിലിൽ ലഭിക്കും\n• ഓൺലൈൻ പേയ്മെന്റുകളുടെ റീഫണ്ട് 48 മണിക്കൂറിനുള്ളിൽ {{brand}} വാലറ്റിലേക്ക്\n\n*നിബന്ധനകളും വ്യവസ്ഥകളും:* {{terms_link}}\n*റദ്ദാക്കൽ നയം:* {{cancellation_policy_link?}}\n– ടീം {{brand}}",
+        "hi": "नमस्ते {{customer_name}}, आपकी {{brand}} बुकिंग {{booking_ref}} की मुख्य शर्तें 📄\n\n• एक्सपर्ट की पहली विज़िट पर विज़िट चार्ज लगता है\n• अतिरिक्त काम या स्पेयर पार्ट्स सिर्फ़ आपकी मंज़ूरी के बाद\n• स्लॉट से 30 मिनट पहले तक मुफ़्त कैंसल / समय बदलाव\n• सेवा के अनुसार 30–60 दिन की वर्कमैनशिप वारंटी (जॉब कार्ड / इनवॉइस संभालकर रखें)\n• {{brand}} ऐप, UPI या कार्ड से भुगतान करें; इनवॉइस आपके ईमेल पर आएगा\n• ऑनलाइन भुगतान का रिफ़ंड 48 घंटे में {{brand}} वॉलेट में\n\n*नियम और शर्तें:* {{terms_link}}\n*कैंसलेशन पॉलिसी:* {{cancellation_policy_link?}}\n– टीम {{brand}}"
+      }
+    },
+    {
+      "key": "partner.availability_request",
+      "title": "Availability request",
+      "description": "Ask candidate partners if they can take the job (area only, no customer details).",
+      "active": true,
+      "recipient": "candidate_partners",
+      "stage": "dispatch",
+      "partnerSafe": true,
+      "when": {
+        "orderStatuses": [
+          "pending",
+          "confirmed",
+          "rescheduled"
+        ],
+        "timing": "unassigned"
+      },
+      "fields": [
+        {
+          "key": "reply_within",
+          "label": "Reply within",
+          "placeholder": "15 minutes",
+          "required": true,
+          "type": "text",
+          "default": {
+            "en": "15 minutes",
+            "ml": "15 മിനിറ്റ്",
+            "hi": "15 मिनट"
+          }
+        }
+      ],
+      "variables": [
+        "partner_name",
+        "brand",
+        "service_name",
+        "area",
+        "service_date",
+        "service_time",
+        "price",
+        "booking_ref",
+        "reply_within"
+      ],
+      "body": {
+        "en": "Hi {{partner_name}}, new {{brand}} job available 🛠️\n\n*Service:* {{service_name}}\n*Area:* {{area}}\n*Date:* {{service_date}}, {{service_time}}\n*Est. value:* {{price?}}\n*Job ID:* {{booking_ref}}\n\nAre you available? Reply *YES* to accept or *NO* to pass within {{reply_within}}. Customer details are shared once the job is confirmed to you.\n– {{brand}} Operations",
+        "ml": "നമസ്കാരം {{partner_name}}, പുതിയ {{brand}} ജോലി ലഭ്യമാണ് 🛠️\n\n*സേവനം:* {{service_name}}\n*സ്ഥലം:* {{area}}\n*തീയതി:* {{service_date}}, {{service_time}}\n*ഏകദേശ തുക:* {{price?}}\n*ജോബ് ഐഡി:* {{booking_ref}}\n\nനിങ്ങൾ ലഭ്യമാണോ? {{reply_within}} നുള്ളിൽ സ്വീകരിക്കാൻ *YES*, ഒഴിവാക്കാൻ *NO* എന്ന് മറുപടി നൽകൂ. ജോലി നിങ്ങൾക്ക് സ്ഥിരീകരിച്ചതിന് ശേഷം കസ്റ്റമറുടെ വിവരങ്ങൾ അയക്കും.\n– {{brand}} ഓപ്പറേഷൻസ്",
+        "hi": "नमस्ते {{partner_name}}, {{brand}} का नया काम उपलब्ध है 🛠️\n\n*सेवा:* {{service_name}}\n*इलाका:* {{area}}\n*तारीख:* {{service_date}}, {{service_time}}\n*अनुमानित राशि:* {{price?}}\n*जॉब आईडी:* {{booking_ref}}\n\nक्या आप उपलब्ध हैं? {{reply_within}} के अंदर स्वीकार करने के लिए *YES* या छोड़ने के लिए *NO* लिखें। काम आपको कन्फ़र्म होने के बाद ग्राहक की जानकारी भेजी जाएगी।\n– {{brand}} ऑपरेशंस"
+      }
+    },
+    {
+      "key": "partner.urgent_job_request",
+      "title": "Urgent job request",
+      "description": "Same-day job that needs a partner fast.",
+      "active": true,
+      "recipient": "candidate_partners",
+      "stage": "dispatch",
+      "partnerSafe": true,
+      "when": {
+        "orderStatuses": [
+          "pending",
+          "confirmed",
+          "rescheduled"
+        ],
+        "timing": "unassigned"
+      },
+      "fields": [
+        {
+          "key": "reply_within",
+          "label": "Reply within",
+          "placeholder": "5 minutes",
+          "required": true,
+          "type": "text",
+          "default": {
+            "en": "5 minutes",
+            "ml": "5 മിനിറ്റ്",
+            "hi": "5 मिनट"
+          }
+        }
+      ],
+      "variables": [
+        "brand",
+        "partner_name",
+        "service_name",
+        "area",
+        "service_time",
+        "service_date",
+        "booking_ref",
+        "reply_within"
+      ],
+      "body": {
+        "en": "🚨 Urgent {{brand}} job — {{partner_name}}, can you take this today?\n\n*Service:* {{service_name}}\n*Area:* {{area}}\n*Needed by:* {{service_time}}, {{service_date}}\n*Job ID:* {{booking_ref}}\n\nReply *YES* within {{reply_within}} if you can reach on time.\n– {{brand}} Operations",
+        "ml": "🚨 അടിയന്തര {{brand}} ജോലി — {{partner_name}}, ഇന്ന് ഇത് ഏറ്റെടുക്കാമോ?\n\n*സേവനം:* {{service_name}}\n*സ്ഥലം:* {{area}}\n*എത്തേണ്ട സമയം:* {{service_time}}, {{service_date}}\n*ജോബ് ഐഡി:* {{booking_ref}}\n\nസമയത്ത് എത്താൻ കഴിയുമെങ്കിൽ {{reply_within}} നുള്ളിൽ *YES* എന്ന് മറുപടി നൽകൂ.\n– {{brand}} ഓപ്പറേഷൻസ്",
+        "hi": "🚨 {{brand}} का अर्जेंट काम — {{partner_name}}, क्या आप आज यह ले सकते हैं?\n\n*सेवा:* {{service_name}}\n*इलाका:* {{area}}\n*पहुँचना है:* {{service_time}}, {{service_date}}\n*जॉब आईडी:* {{booking_ref}}\n\nअगर आप समय पर पहुँच सकते हैं तो {{reply_within}} के अंदर *YES* लिखें।\n– {{brand}} ऑपरेशंस"
+      }
+    },
+    {
+      "key": "partner.job_assigned",
+      "title": "Job confirmed to you",
+      "description": "Full job details for the assigned partner.",
+      "active": true,
+      "recipient": "assigned_partner",
+      "stage": "dispatch",
+      "partnerSafe": false,
+      "when": {
+        "orderStatuses": [
+          "pending",
+          "confirmed",
+          "rescheduled"
+        ],
+        "requiresPartner": true
+      },
+      "variables": [
+        "partner_name",
+        "booking_ref",
+        "service_name",
+        "service_date",
+        "service_time",
+        "customer_name",
+        "customer_phone",
+        "address",
+        "maps_link",
+        "issue_notes",
+        "brand"
+      ],
+      "body": {
+        "en": "Hi {{partner_name}}, this job is confirmed to you ✅\n\n*Job ID:* {{booking_ref}}\n*Service:* {{service_name}}\n*Date & time:* {{service_date}}, {{service_time}}\n*Customer:* {{customer_name}} – {{customer_phone}}\n*Address:* {{address}}\n*Location:* {{maps_link?}}\n*Issue:* {{issue_notes?}}\n\nPlease call the customer before you leave, carry the required tools and materials, and wear your {{brand}} ID card. Update the job status in the {{brand}} partner app.\n– {{brand}} Operations",
+        "ml": "നമസ്കാരം {{partner_name}}, ഈ ജോലി നിങ്ങൾക്ക് സ്ഥിരീകരിച്ചു ✅\n\n*ജോബ് ഐഡി:* {{booking_ref}}\n*സേവനം:* {{service_name}}\n*തീയതിയും സമയവും:* {{service_date}}, {{service_time}}\n*കസ്റ്റമർ:* {{customer_name}} – {{customer_phone}}\n*വിലാസം:* {{address}}\n*ലൊക്കേഷൻ:* {{maps_link?}}\n*പ്രശ്നം:* {{issue_notes?}}\n\nപുറപ്പെടുന്നതിന് മുമ്പ് കസ്റ്റമറെ വിളിക്കുക, ആവശ്യമായ ടൂളുകളും സാധനങ്ങളും കരുതുക, {{brand}} ഐഡി കാർഡ് ധരിക്കുക. ജോലിയുടെ സ്റ്റാറ്റസ് {{brand}} പാർട്ണർ ആപ്പിൽ അപ്ഡേറ്റ് ചെയ്യുക.\n– {{brand}} ഓപ്പറേഷൻസ്",
+        "hi": "नमस्ते {{partner_name}}, यह काम आपको कन्फ़र्म कर दिया गया है ✅\n\n*जॉब आईडी:* {{booking_ref}}\n*सेवा:* {{service_name}}\n*तारीख और समय:* {{service_date}}, {{service_time}}\n*ग्राहक:* {{customer_name}} – {{customer_phone}}\n*पता:* {{address}}\n*लोकेशन:* {{maps_link?}}\n*समस्या:* {{issue_notes?}}\n\nनिकलने से पहले ग्राहक को कॉल करें, ज़रूरी टूल और सामान साथ रखें, और अपना {{brand}} आईडी कार्ड पहनें। काम का स्टेटस {{brand}} पार्टनर ऐप में अपडेट करें।\n– {{brand}} ऑपरेशंस"
+      }
+    },
+    {
+      "key": "partner.acceptance_reminder",
+      "title": "Please confirm the job",
+      "description": "Chase an assigned partner who has not confirmed.",
+      "active": true,
+      "recipient": "assigned_partner",
+      "stage": "dispatch",
+      "partnerSafe": true,
+      "when": {
+        "orderStatuses": [
+          "pending",
+          "confirmed",
+          "rescheduled"
+        ],
+        "requiresPartner": true
+      },
+      "fields": [
+        {
+          "key": "reply_within",
+          "label": "Reply within",
+          "placeholder": "30 minutes",
+          "required": true,
+          "type": "text",
+          "default": {
+            "en": "30 minutes",
+            "ml": "30 മിനിറ്റ്",
+            "hi": "30 मिनट"
+          }
+        }
+      ],
+      "variables": [
+        "partner_name",
+        "booking_ref",
+        "service_name",
+        "area",
+        "service_date",
+        "service_time",
+        "reply_within",
+        "brand"
+      ],
+      "body": {
+        "en": "Hi {{partner_name}}, reminder: please confirm job {{booking_ref}} ({{service_name}}, {{area}}, {{service_date}} {{service_time}}).\n\nIf we don't hear from you within {{reply_within}}, we'll reassign it to another partner.\n– {{brand}} Operations",
+        "ml": "നമസ്കാരം {{partner_name}}, ഓർമ്മപ്പെടുത്തൽ: ജോബ് {{booking_ref}} ({{service_name}}, {{area}}, {{service_date}} {{service_time}}) ദയവായി സ്ഥിരീകരിക്കുക.\n\n{{reply_within}} നുള്ളിൽ മറുപടി ലഭിച്ചില്ലെങ്കിൽ ഇത് മറ്റൊരു പാർട്ണർക്ക് നൽകും.\n– {{brand}} ഓപ്പറേഷൻസ്",
+        "hi": "नमस्ते {{partner_name}}, रिमाइंडर: कृपया जॉब {{booking_ref}} ({{service_name}}, {{area}}, {{service_date}} {{service_time}}) कन्फ़र्म करें।\n\nअगर {{reply_within}} में आपका जवाब नहीं आया, तो यह काम किसी दूसरे पार्टनर को दे दिया जाएगा।\n– {{brand}} ऑपरेशंस"
+      }
+    },
+    {
+      "key": "partner.job_filled",
+      "title": "Job filled – thanks",
+      "description": "Tell candidates who replied that the job has gone to someone else.",
+      "active": true,
+      "recipient": "candidate_partners",
+      "stage": "dispatch",
+      "partnerSafe": true,
+      "when": {
+        "orderStatuses": [
+          "pending",
+          "confirmed",
+          "rescheduled",
+          "in_progress"
+        ]
+      },
+      "variables": [
+        "partner_name",
+        "booking_ref",
+        "service_name",
+        "area",
+        "brand"
+      ],
+      "body": {
+        "en": "Hi {{partner_name}}, thanks for responding to job {{booking_ref}} ({{service_name}}, {{area}}). It has now been assigned to another partner.\n\nWe'll send you the next job in your area soon 🙌\n– {{brand}} Operations",
+        "ml": "നമസ്കാരം {{partner_name}}, ജോബ് {{booking_ref}} ({{service_name}}, {{area}}) നോട് പ്രതികരിച്ചതിന് നന്ദി. ഈ ജോലി ഇപ്പോൾ മറ്റൊരു പാർട്ണർക്ക് നൽകി.\n\nനിങ്ങളുടെ പ്രദേശത്തെ അടുത്ത ജോലി ഉടൻ അയക്കാം 🙌\n– {{brand}} ഓപ്പറേഷൻസ്",
+        "hi": "नमस्ते {{partner_name}}, जॉब {{booking_ref}} ({{service_name}}, {{area}}) पर जवाब देने के लिए धन्यवाद। यह काम अब किसी दूसरे पार्टनर को दे दिया गया है।\n\nआपके इलाके का अगला काम हम जल्द भेजेंगे 🙌\n– {{brand}} ऑपरेशंस"
+      }
+    },
+    {
+      "key": "partner.visit_reminder",
+      "title": "Visit reminder",
+      "description": "Remind the partner of the job's time and address.",
+      "active": true,
+      "recipient": "assigned_partner",
+      "stage": "visit",
+      "partnerSafe": false,
+      "when": {
+        "orderStatuses": [
+          "confirmed",
+          "rescheduled"
+        ],
+        "timing": "day_before",
+        "requiresPartner": true
+      },
+      "variables": [
+        "partner_name",
+        "brand",
+        "booking_ref",
+        "service_date",
+        "service_time",
+        "customer_name",
+        "customer_phone",
+        "address",
+        "maps_link"
+      ],
+      "body": {
+        "en": "Hi {{partner_name}}, reminder for your {{brand}} job ⏰\n\n*Job ID:* {{booking_ref}}\n*Time:* {{service_date}}, {{service_time}}\n*Customer:* {{customer_name}} – {{customer_phone}}\n*Address:* {{address}}\n*Location:* {{maps_link?}}\n\nPlease call the customer before leaving and reach on time.\n– {{brand}} Operations",
+        "ml": "നമസ്കാരം {{partner_name}}, നിങ്ങളുടെ {{brand}} ജോലിയുടെ ഓർമ്മപ്പെടുത്തൽ ⏰\n\n*ജോബ് ഐഡി:* {{booking_ref}}\n*സമയം:* {{service_date}}, {{service_time}}\n*കസ്റ്റമർ:* {{customer_name}} – {{customer_phone}}\n*വിലാസം:* {{address}}\n*ലൊക്കേഷൻ:* {{maps_link?}}\n\nപുറപ്പെടുന്നതിന് മുമ്പ് കസ്റ്റമറെ വിളിച്ച് കൃത്യസമയത്ത് എത്തുക.\n– {{brand}} ഓപ്പറേഷൻസ്",
+        "hi": "नमस्ते {{partner_name}}, आपके {{brand}} काम का रिमाइंडर ⏰\n\n*जॉब आईडी:* {{booking_ref}}\n*समय:* {{service_date}}, {{service_time}}\n*ग्राहक:* {{customer_name}} – {{customer_phone}}\n*पता:* {{address}}\n*लोकेशन:* {{maps_link?}}\n\nकृपया निकलने से पहले ग्राहक को कॉल करें और समय पर पहुँचें।\n– {{brand}} ऑपरेशंस"
+      }
+    },
+    {
+      "key": "partner.status_check",
+      "title": "Status check",
+      "description": "Ask the partner for a quick status and ETA.",
+      "active": true,
+      "recipient": "assigned_partner",
+      "stage": "visit",
+      "partnerSafe": false,
+      "when": {
+        "orderStatuses": [
+          "confirmed",
+          "rescheduled"
+        ],
+        "timing": "overdue",
+        "requiresPartner": true
+      },
+      "variables": [
+        "partner_name",
+        "booking_ref",
+        "service_name",
+        "service_time",
+        "brand"
+      ],
+      "body": {
+        "en": "Hi {{partner_name}}, can you share a quick update on job {{booking_ref}} ({{service_name}} at {{service_time}})?\n\nHave you started or reached the customer? Please reply with your status and ETA.\n– {{brand}} Operations",
+        "ml": "നമസ്കാരം {{partner_name}}, ജോബ് {{booking_ref}} ({{service_time}} ന്റെ {{service_name}}) ന്റെ ഒരു അപ്ഡേറ്റ് തരാമോ?\n\nപുറപ്പെട്ടോ, കസ്റ്റമറുടെ അടുത്ത് എത്തിയോ? നിലവിലെ സ്റ്റാറ്റസും എത്തുന്ന സമയവും മറുപടിയായി അയക്കൂ.\n– {{brand}} ഓപ്പറേഷൻസ്",
+        "hi": "नमस्ते {{partner_name}}, क्या आप जॉब {{booking_ref}} ({{service_time}} की {{service_name}}) का जल्दी से अपडेट दे सकते हैं?\n\nक्या आप निकल चुके हैं या ग्राहक के पास पहुँच गए हैं? कृपया अपना स्टेटस और पहुँचने का समय बताएं।\n– {{brand}} ऑपरेशंस"
+      }
+    },
+    {
+      "key": "partner.customer_waiting",
+      "title": "Customer is waiting",
+      "description": "The slot has passed and the customer is waiting.",
+      "active": true,
+      "recipient": "assigned_partner",
+      "stage": "visit",
+      "partnerSafe": false,
+      "when": {
+        "orderStatuses": [
+          "confirmed",
+          "rescheduled"
+        ],
+        "timing": "overdue",
+        "requiresPartner": true
+      },
+      "variables": [
+        "partner_name",
+        "customer_name",
+        "booking_ref",
+        "service_time",
+        "customer_phone",
+        "brand"
+      ],
+      "body": {
+        "en": "Hi {{partner_name}}, the customer {{customer_name}} is waiting for job {{booking_ref}} (scheduled {{service_time}}).\n\nPlease call them now on {{customer_phone}} and share your ETA with us. If you can't make it, tell us immediately so we can reassign.\n– {{brand}} Operations",
+        "ml": "നമസ്കാരം {{partner_name}}, ജോബ് {{booking_ref}} നായി (നിശ്ചയിച്ച സമയം {{service_time}}) കസ്റ്റമർ {{customer_name}} കാത്തിരിക്കുകയാണ്.\n\nദയവായി ഇപ്പോൾ തന്നെ {{customer_phone}} ൽ അവരെ വിളിച്ച്, എത്തുന്ന സമയം ഞങ്ങളെയും അറിയിക്കുക. എത്താൻ കഴിയില്ലെങ്കിൽ ഉടൻ അറിയിക്കുക, മറ്റൊരാൾക്ക് നൽകാം.\n– {{brand}} ഓപ്പറേഷൻസ്",
+        "hi": "नमस्ते {{partner_name}}, ग्राहक {{customer_name}} जॉब {{booking_ref}} (तय समय {{service_time}}) के लिए इंतज़ार कर रहे हैं।\n\nकृपया अभी {{customer_phone}} पर उन्हें कॉल करें और हमें भी पहुँचने का समय बताएं। अगर आप नहीं आ सकते, तो तुरंत बताएं ताकि हम किसी और को भेज सकें।\n– {{brand}} ऑपरेशंस"
+      }
+    },
+    {
+      "key": "partner.job_rescheduled",
+      "title": "Job rescheduled",
+      "description": "Share the new date and time with the partner.",
+      "active": true,
+      "recipient": "assigned_partner",
+      "stage": "changes",
+      "partnerSafe": false,
+      "when": {
+        "orderStatuses": [
+          "rescheduled",
+          "confirmed"
+        ],
+        "requiresPartner": true
+      },
+      "variables": [
+        "partner_name",
+        "booking_ref",
+        "service_name",
+        "service_date",
+        "service_time",
+        "address",
+        "brand"
+      ],
+      "body": {
+        "en": "Hi {{partner_name}}, job {{booking_ref}} ({{service_name}}) has been rescheduled 📅\n\n*New date:* {{service_date}}\n*New time:* {{service_time}}\n*Address:* {{address}}\n\nPlease reply *OK* to confirm you can attend.\n– {{brand}} Operations",
+        "ml": "നമസ്കാരം {{partner_name}}, ജോബ് {{booking_ref}} ({{service_name}}) പുതിയ സമയത്തേക്ക് മാറ്റി 📅\n\n*പുതിയ തീയതി:* {{service_date}}\n*പുതിയ സമയം:* {{service_time}}\n*വിലാസം:* {{address}}\n\nഎത്താൻ കഴിയുമെന്ന് സ്ഥിരീകരിക്കാൻ *OK* എന്ന് മറുപടി നൽകൂ.\n– {{brand}} ഓപ്പറേഷൻസ്",
+        "hi": "नमस्ते {{partner_name}}, जॉब {{booking_ref}} ({{service_name}}) का समय बदल दिया गया है 📅\n\n*नई तारीख:* {{service_date}}\n*नया समय:* {{service_time}}\n*पता:* {{address}}\n\nआप आ सकते हैं, यह कन्फ़र्म करने के लिए *OK* लिखें।\n– {{brand}} ऑपरेशंस"
+      }
+    },
+    {
+      "key": "partner.job_cancelled",
+      "title": "Job cancelled",
+      "description": "Tell the partner not to visit.",
+      "active": true,
+      "recipient": "assigned_partner",
+      "stage": "changes",
+      "partnerSafe": false,
+      "when": {
+        "orderStatuses": [
+          "cancelled"
+        ],
+        "requiresPartner": true
+      },
+      "fields": [
+        {
+          "key": "reason",
+          "label": "Reason (optional)",
+          "placeholder": "customer cancelled",
+          "required": false,
+          "type": "text"
+        }
+      ],
+      "variables": [
+        "partner_name",
+        "booking_ref",
+        "service_name",
+        "service_date",
+        "service_time",
+        "reason",
+        "brand"
+      ],
+      "body": {
+        "en": "Hi {{partner_name}}, job {{booking_ref}} ({{service_name}} on {{service_date}}, {{service_time}}) has been *cancelled*. Please do not visit the customer.\n\nReason: {{reason?}}\n– {{brand}} Operations",
+        "ml": "നമസ്കാരം {{partner_name}}, ജോബ് {{booking_ref}} ({{service_date}}, {{service_time}} ലെ {{service_name}}) *റദ്ദാക്കി*. ദയവായി കസ്റ്റമറുടെ അടുത്തേക്ക് പോകരുത്.\n\nകാരണം: {{reason?}}\n– {{brand}} ഓപ്പറേഷൻസ്",
+        "hi": "नमस्ते {{partner_name}}, जॉब {{booking_ref}} ({{service_date}}, {{service_time}} की {{service_name}}) *कैंसल* हो गई है। कृपया ग्राहक के पास न जाएं।\n\nकारण: {{reason?}}\n– {{brand}} ऑपरेशंस"
+      }
+    },
+    {
+      "key": "partner.job_reassigned_away",
+      "title": "Job moved to another partner",
+      "description": "Tell the previous partner they are no longer needed.",
+      "active": true,
+      "recipient": "candidate_partners",
+      "stage": "changes",
+      "partnerSafe": true,
+      "when": {
+        "orderStatuses": [
+          "pending",
+          "confirmed",
+          "rescheduled",
+          "in_progress"
+        ]
+      },
+      "variables": [
+        "partner_name",
+        "booking_ref",
+        "service_name",
+        "service_date",
+        "brand"
+      ],
+      "body": {
+        "en": "Hi {{partner_name}}, job {{booking_ref}} ({{service_name}} on {{service_date}}) has been moved to another partner. No visit is needed from your side.\n\nThanks for your support — more jobs coming your way.\n– {{brand}} Operations",
+        "ml": "നമസ്കാരം {{partner_name}}, ജോബ് {{booking_ref}} ({{service_date}} ലെ {{service_name}}) മറ്റൊരു പാർട്ണർക്ക് മാറ്റി. നിങ്ങൾ സന്ദർശിക്കേണ്ടതില്ല.\n\nപിന്തുണയ്ക്ക് നന്ദി — കൂടുതൽ ജോലികൾ ഉടൻ ലഭിക്കും.\n– {{brand}} ഓപ്പറേഷൻസ്",
+        "hi": "नमस्ते {{partner_name}}, जॉब {{booking_ref}} ({{service_date}} की {{service_name}}) किसी दूसरे पार्टनर को दे दी गई है। आपको विज़िट करने की ज़रूरत नहीं है।\n\nसहयोग के लिए धन्यवाद — आपके लिए और काम जल्द आएंगे।\n– {{brand}} ऑपरेशंस"
+      }
+    },
+    {
+      "key": "partner.details_updated",
+      "title": "Job details updated",
+      "description": "Send a change to address, contact or job notes.",
+      "active": true,
+      "recipient": "assigned_partner",
+      "stage": "changes",
+      "partnerSafe": false,
+      "when": {
+        "orderStatuses": [
+          "pending",
+          "confirmed",
+          "rescheduled",
+          "in_progress"
+        ],
+        "requiresPartner": true
+      },
+      "fields": [
+        {
+          "key": "update_details",
+          "label": "What changed?",
+          "placeholder": "Customer moved the visit to their office: 2nd floor, Infopark Phase 1",
+          "required": true,
+          "type": "multiline"
+        }
+      ],
+      "variables": [
+        "partner_name",
+        "booking_ref",
+        "update_details",
+        "address",
+        "maps_link",
+        "customer_name",
+        "customer_phone",
+        "brand"
+      ],
+      "body": {
+        "en": "Hi {{partner_name}}, update for job {{booking_ref}}:\n\n{{update_details}}\n\n*Address:* {{address}}\n*Location:* {{maps_link?}}\n*Customer:* {{customer_name}} – {{customer_phone}}\n– {{brand}} Operations",
+        "ml": "നമസ്കാരം {{partner_name}}, ജോബ് {{booking_ref}} നുള്ള അപ്ഡേറ്റ്:\n\n{{update_details}}\n\n*വിലാസം:* {{address}}\n*ലൊക്കേഷൻ:* {{maps_link?}}\n*കസ്റ്റമർ:* {{customer_name}} – {{customer_phone}}\n– {{brand}} ഓപ്പറേഷൻസ്",
+        "hi": "नमस्ते {{partner_name}}, जॉब {{booking_ref}} के लिए अपडेट:\n\n{{update_details}}\n\n*पता:* {{address}}\n*लोकेशन:* {{maps_link?}}\n*ग्राहक:* {{customer_name}} – {{customer_phone}}\n– {{brand}} ऑपरेशंस"
+      }
+    },
+    {
+      "key": "partner.quotation_needed",
+      "title": "Send quotation details first",
+      "description": "Quotation-basis job: ask for itemised work, parts and photos before any work.",
+      "active": true,
+      "recipient": "assigned_partner",
+      "stage": "quotation",
+      "partnerSafe": false,
+      "when": {
+        "orderStatuses": [
+          "confirmed",
+          "in_progress",
+          "rescheduled"
+        ],
+        "pricing": "quotation",
+        "quotationStatuses": [
+          "none"
+        ],
+        "requiresPartner": true
+      },
+      "variables": [
+        "partner_name",
+        "booking_ref",
+        "service_name",
+        "brand"
+      ],
+      "body": {
+        "en": "Hi {{partner_name}}, job {{booking_ref}} ({{service_name}}) is on *quotation basis*. After inspection, please send us before starting any work:\n\n• Work needed, item by item\n• Spare parts / materials with cost\n• Labour charge\n• Photos or measurements of the work area\n\nWe'll share the quotation with the customer and confirm once they approve. Please don't start work or quote prices directly to the customer.\n– {{brand}} Operations",
+        "ml": "നമസ്കാരം {{partner_name}}, ജോബ് {{booking_ref}} ({{service_name}}) *ക്വട്ടേഷൻ അടിസ്ഥാനത്തിലാണ്*. പരിശോധനയ്ക്ക് ശേഷം, ജോലി തുടങ്ങുന്നതിന് മുമ്പ് ഇവ അയക്കുക:\n\n• ചെയ്യേണ്ട ജോലികൾ, ഓരോന്നായി\n• സ്പെയർ പാർട്സ് / സാധനങ്ങളും അവയുടെ വിലയും\n• ലേബർ ചാർജ്\n• ജോലി ചെയ്യേണ്ട ഭാഗത്തിന്റെ ഫോട്ടോകൾ അല്ലെങ്കിൽ അളവുകൾ\n\nഞങ്ങൾ കസ്റ്റമർക്ക് ക്വട്ടേഷൻ അയച്ച്, അവർ അംഗീകരിച്ചാൽ നിങ്ങളെ അറിയിക്കും. ദയവായി ജോലി തുടങ്ങുകയോ കസ്റ്റമറോട് നേരിട്ട് വില പറയുകയോ ചെയ്യരുത്.\n– {{brand}} ഓപ്പറേഷൻസ്",
+        "hi": "नमस्ते {{partner_name}}, जॉब {{booking_ref}} ({{service_name}}) *कोटेशन के आधार पर* है। जाँच के बाद, कोई भी काम शुरू करने से पहले हमें यह भेजें:\n\n• किए जाने वाले काम, एक-एक करके\n• स्पेयर पार्ट्स / सामान और उनकी कीमत\n• लेबर चार्ज\n• काम की जगह की फ़ोटो या माप\n\nहम ग्राहक को कोटेशन भेजेंगे और मंज़ूरी मिलने पर आपको बताएंगे। कृपया काम शुरू न करें और ग्राहक को सीधे कीमत न बताएं।\n– {{brand}} ऑपरेशंस"
+      }
+    },
+    {
+      "key": "partner.quotation_approved",
+      "title": "Quotation approved",
+      "description": "Tell the partner to proceed with the approved items.",
+      "active": true,
+      "recipient": "assigned_partner",
+      "stage": "quotation",
+      "partnerSafe": false,
+      "when": {
+        "orderStatuses": [
+          "pending",
+          "confirmed",
+          "rescheduled",
+          "in_progress"
+        ],
+        "quotationStatuses": [
+          "approved"
+        ],
+        "requiresPartner": true
+      },
+      "fields": [
+        {
+          "key": "work_schedule",
+          "label": "Work schedule",
+          "placeholder": "Mon 2 Dec, 10:00 am – 4:00 pm",
+          "required": false,
+          "type": "text"
+        }
+      ],
+      "variables": [
+        "partner_name",
+        "booking_ref",
+        "quotation_items",
+        "quotation_total",
+        "work_schedule",
+        "brand"
+      ],
+      "body": {
+        "en": "Hi {{partner_name}}, the customer has approved the quotation for job {{booking_ref}} ✅\n\n{{quotation_items}}\n*Approved total:* {{quotation_total}}\n*Work schedule:* {{work_schedule?}}\n\nPlease go ahead. Anything outside this quotation needs fresh approval through {{brand}} before you do it.\n– {{brand}} Operations",
+        "ml": "നമസ്കാരം {{partner_name}}, ജോബ് {{booking_ref}} ന്റെ ക്വട്ടേഷൻ കസ്റ്റമർ അംഗീകരിച്ചു ✅\n\n{{quotation_items}}\n*അംഗീകരിച്ച ആകെ തുക:* {{quotation_total}}\n*ജോലി സമയം:* {{work_schedule?}}\n\nജോലിയുമായി മുന്നോട്ട് പോകാം. ഈ ക്വട്ടേഷന് പുറത്തുള്ള ഏത് ജോലിക്കും ചെയ്യുന്നതിന് മുമ്പ് {{brand}} വഴി പുതിയ അനുമതി വേണം.\n– {{brand}} ഓപ്പറേഷൻസ്",
+        "hi": "नमस्ते {{partner_name}}, ग्राहक ने जॉब {{booking_ref}} का कोटेशन मंज़ूर कर दिया है ✅\n\n{{quotation_items}}\n*मंज़ूर कुल राशि:* {{quotation_total}}\n*काम का समय:* {{work_schedule?}}\n\nकाम शुरू करें। इस कोटेशन के बाहर के किसी भी काम के लिए पहले {{brand}} के ज़रिए नई मंज़ूरी लेनी होगी।\n– {{brand}} ऑपरेशंस"
+      }
+    },
+    {
+      "key": "partner.quotation_declined",
+      "title": "Quotation declined",
+      "description": "Stop the work and collect only the visit charge.",
+      "active": true,
+      "recipient": "assigned_partner",
+      "stage": "quotation",
+      "partnerSafe": false,
+      "when": {
+        "orderStatuses": [
+          "pending",
+          "confirmed",
+          "in_progress",
+          "completed",
+          "cancelled",
+          "rescheduled"
+        ],
+        "quotationStatuses": [
+          "declined"
+        ],
+        "requiresPartner": true
+      },
+      "variables": [
+        "partner_name",
+        "booking_ref",
+        "visit_charge",
+        "brand"
+      ],
+      "body": {
+        "en": "Hi {{partner_name}}, the customer has declined the quotation for job {{booking_ref}}. Please do not proceed with the work.\n\nCollect only the visit charge of {{visit_charge}} and close the job in the app.\n– {{brand}} Operations",
+        "ml": "നമസ്കാരം {{partner_name}}, ജോബ് {{booking_ref}} ന്റെ ക്വട്ടേഷൻ കസ്റ്റമർ നിരസിച്ചു. ദയവായി ജോലിയുമായി മുന്നോട്ട് പോകരുത്.\n\n{{visit_charge}} വിസിറ്റ് ചാർജ് മാത്രം വാങ്ങി ആപ്പിൽ ജോലി ക്ലോസ് ചെയ്യുക.\n– {{brand}} ഓപ്പറേഷൻസ്",
+        "hi": "नमस्ते {{partner_name}}, ग्राहक ने जॉब {{booking_ref}} का कोटेशन मना कर दिया है। कृपया काम आगे न बढ़ाएं।\n\nसिर्फ़ {{visit_charge}} का विज़िट चार्ज लें और ऐप में जॉब बंद करें।\n– {{brand}} ऑपरेशंस"
+      }
+    },
+    {
+      "key": "partner.completion_checklist",
+      "title": "Completion checklist",
+      "description": "Ask for photos, the signed job card and payment mode.",
+      "active": true,
+      "recipient": "assigned_partner",
+      "stage": "completion",
+      "partnerSafe": false,
+      "when": {
+        "orderStatuses": [
+          "in_progress",
+          "completed"
+        ],
+        "requiresPartner": true
+      },
+      "variables": [
+        "partner_name",
+        "booking_ref",
+        "brand"
+      ],
+      "body": {
+        "en": "Hi {{partner_name}}, before closing job {{booking_ref}}, please share:\n\n📸 Before & after photos\n✍️ Job card signed by the customer\n💳 Payment mode used (UPI / online / cash) and amount\n\nThank you for completing the job!\n– {{brand}} Operations",
+        "ml": "നമസ്കാരം {{partner_name}}, ജോബ് {{booking_ref}} ക്ലോസ് ചെയ്യുന്നതിന് മുമ്പ് ഇവ അയക്കുക:\n\n📸 ജോലിക്ക് മുമ്പും ശേഷവുമുള്ള ഫോട്ടോകൾ\n✍️ കസ്റ്റമർ ഒപ്പിട്ട ജോബ് കാർഡ്\n💳 പണം അടച്ച രീതിയും (UPI / ഓൺലൈൻ / ക്യാഷ്) തുകയും\n\nജോലി പൂർത്തിയാക്കിയതിന് നന്ദി!\n– {{brand}} ഓപ്പറേഷൻസ്",
+        "hi": "नमस्ते {{partner_name}}, जॉब {{booking_ref}} बंद करने से पहले कृपया यह भेजें:\n\n📸 काम से पहले और बाद की फ़ोटो\n✍️ ग्राहक के हस्ताक्षर वाला जॉब कार्ड\n💳 भुगतान का तरीका (UPI / ऑनलाइन / कैश) और राशि\n\nकाम पूरा करने के लिए धन्यवाद!\n– {{brand}} ऑपरेशंस"
+      }
+    },
+    {
+      "key": "partner.paid_online",
+      "title": "Customer paid online",
+      "description": "Tell the partner not to collect cash.",
+      "active": true,
+      "recipient": "assigned_partner",
+      "stage": "completion",
+      "partnerSafe": false,
+      "when": {
+        "orderStatuses": [
+          "in_progress",
+          "completed"
+        ],
+        "requiresPartner": true
+      },
+      "fields": [
+        {
+          "key": "amount_paid",
+          "label": "Amount paid online",
+          "placeholder": "₹1,499",
+          "required": true,
+          "type": "text",
+          "prefill": [
+            "quotation_total",
+            "price"
+          ]
+        }
+      ],
+      "variables": [
+        "partner_name",
+        "amount_paid",
+        "booking_ref",
+        "brand"
+      ],
+      "body": {
+        "en": "Hi {{partner_name}}, the customer has paid {{amount_paid}} online for job {{booking_ref}}. Please *do not collect any cash* for this job.\n– {{brand}} Operations",
+        "ml": "നമസ്കാരം {{partner_name}}, ജോബ് {{booking_ref}} നായി കസ്റ്റമർ {{amount_paid}} ഓൺലൈനായി അടച്ചു. ഈ ജോലിക്ക് *ക്യാഷ് ഒന്നും വാങ്ങരുത്*.\n– {{brand}} ഓപ്പറേഷൻസ്",
+        "hi": "नमस्ते {{partner_name}}, ग्राहक ने जॉब {{booking_ref}} के लिए {{amount_paid}} ऑनलाइन भुगतान कर दिया है। कृपया इस काम के लिए *कोई कैश न लें*।\n– {{brand}} ऑपरेशंस"
+      }
+    },
+    {
+      "key": "partner.complaint_alert",
+      "title": "Customer raised an issue",
+      "description": "Share a customer's complaint and ask for the partner's update.",
+      "active": true,
+      "recipient": "assigned_partner",
+      "stage": "quality",
+      "partnerSafe": false,
+      "when": {
+        "orderStatuses": [
+          "completed",
+          "in_progress"
+        ],
+        "requiresPartner": true
+      },
+      "fields": [
+        {
+          "key": "complaint_details",
+          "label": "Complaint",
+          "placeholder": "The tap is leaking again after yesterday’s repair",
+          "required": true,
+          "type": "multiline"
+        }
+      ],
+      "variables": [
+        "partner_name",
+        "booking_ref",
+        "service_name",
+        "service_date",
+        "complaint_details",
+        "brand",
+        "support_phone"
+      ],
+      "body": {
+        "en": "Hi {{partner_name}}, the customer has raised an issue on job {{booking_ref}} ({{service_name}}, {{service_date}}):\n\n\"{{complaint_details}}\"\n\nPlease call {{brand}} Operations on {{support_phone}} within 2 hours with your update.\n– {{brand}} Operations",
+        "ml": "നമസ്കാരം {{partner_name}}, ജോബ് {{booking_ref}} ({{service_name}}, {{service_date}}) സംബന്ധിച്ച് കസ്റ്റമർ ഒരു പരാതി ഉന്നയിച്ചു:\n\n\"{{complaint_details}}\"\n\nനിങ്ങളുടെ വിശദീകരണവുമായി 2 മണിക്കൂറിനുള്ളിൽ {{support_phone}} ൽ {{brand}} ഓപ്പറേഷൻസിനെ വിളിക്കുക.\n– {{brand}} ഓപ്പറേഷൻസ്",
+        "hi": "नमस्ते {{partner_name}}, ग्राहक ने जॉब {{booking_ref}} ({{service_name}}, {{service_date}}) पर एक शिकायत की है:\n\n\"{{complaint_details}}\"\n\nकृपया 2 घंटे के अंदर अपनी बात के साथ {{support_phone}} पर {{brand}} ऑपरेशंस को कॉल करें।\n– {{brand}} ऑपरेशंस"
+      }
+    },
+    {
+      "key": "partner.warranty_revisit",
+      "title": "Warranty revisit",
+      "description": "Ask the original partner to do a free warranty revisit.",
+      "active": true,
+      "recipient": "assigned_partner",
+      "stage": "quality",
+      "partnerSafe": false,
+      "when": {
+        "orderStatuses": [
+          "completed"
+        ],
+        "requiresPartner": true
+      },
+      "fields": [
+        {
+          "key": "revisit_date",
+          "label": "Revisit date",
+          "placeholder": "Thu, 5 Dec",
+          "required": true,
+          "type": "text"
+        },
+        {
+          "key": "revisit_time",
+          "label": "Revisit time",
+          "placeholder": "10:00 am",
+          "required": true,
+          "type": "text"
+        }
+      ],
+      "variables": [
+        "partner_name",
+        "booking_ref",
+        "service_name",
+        "customer_name",
+        "customer_phone",
+        "address",
+        "revisit_date",
+        "revisit_time",
+        "brand"
+      ],
+      "body": {
+        "en": "Hi {{partner_name}}, a warranty revisit is needed for job {{booking_ref}} ({{service_name}}).\n\n*Customer:* {{customer_name}} – {{customer_phone}}\n*Address:* {{address}}\n*Revisit:* {{revisit_date}}, {{revisit_time}}\n\nAs per the partner terms, warranty work on the original issue is free for the customer. Please confirm with *OK*.\n– {{brand}} Operations",
+        "ml": "നമസ്കാരം {{partner_name}}, ജോബ് {{booking_ref}} ({{service_name}}) നായി ഒരു വാറന്റി റീവിസിറ്റ് ആവശ്യമാണ്.\n\n*കസ്റ്റമർ:* {{customer_name}} – {{customer_phone}}\n*വിലാസം:* {{address}}\n*റീവിസിറ്റ്:* {{revisit_date}}, {{revisit_time}}\n\nപാർട്ണർ നിബന്ധനകൾ പ്രകാരം, ആദ്യ പ്രശ്നത്തിനുള്ള വാറന്റി ജോലി കസ്റ്റമർക്ക് സൗജന്യമാണ്. *OK* എന്ന് മറുപടി നൽകി സ്ഥിരീകരിക്കുക.\n– {{brand}} ഓപ്പറേഷൻസ്",
+        "hi": "नमस्ते {{partner_name}}, जॉब {{booking_ref}} ({{service_name}}) के लिए वारंटी विज़िट ज़रूरी है।\n\n*ग्राहक:* {{customer_name}} – {{customer_phone}}\n*पता:* {{address}}\n*विज़िट:* {{revisit_date}}, {{revisit_time}}\n\nपार्टनर शर्तों के अनुसार, मूल समस्या पर वारंटी का काम ग्राहक के लिए मुफ़्त है। कृपया *OK* लिखकर कन्फ़र्म करें।\n– {{brand}} ऑपरेशंस"
+      }
+    }
+  ]
+}

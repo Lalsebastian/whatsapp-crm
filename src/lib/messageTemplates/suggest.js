@@ -12,7 +12,7 @@ import { extractVariables } from '@/lib/messageTemplates/render';
 const MINUTE = 60000;
 const QUOTATION_VARIABLES = new Set(['quotation_items', 'quotation_total', 'quotation_valid_until', 'quotation_version']);
 
-export function orderState(booking, { hasPartner = false, quotations = [], sentKeys = new Map(), now = Date.now() } = {}) {
+export function orderState(booking, { hasPartner = false, quotations = [], sentKeys = new Map(), now = Date.now(), focusStages = [] } = {}) {
   const latest = latestQuotation(quotations);
   const window = bookingWindow(booking);
   return {
@@ -25,6 +25,8 @@ export function orderState(booking, { hasPartner = false, quotations = [], sentK
     minutesToVisit: window ? Math.round((window.start - now) / MINUTE) : null,
     sentKeys,
     now,
+    // Stages to put first, e.g. complaint follow-ups when messaging from a complaint.
+    focusStages,
   };
 }
 
@@ -65,7 +67,8 @@ function timingScore(template, state) {
 /** Score for one template, or null when it doesn't apply to this order. */
 export function scoreTemplate(template, state) {
   if (template.active === false) return null;
-  if (template.statuses?.length && !template.statuses.includes(state.status)) return null;
+  const focused = Boolean(state.focusStages?.includes(template.stage));
+  if (!focused && template.statuses?.length && !template.statuses.includes(state.status)) return null;
   if (template.pricing && template.pricing !== state.pricingType) return null;
   if (disabledReason(template, state)) return null;
 
@@ -79,6 +82,13 @@ export function scoreTemplate(template, state) {
       score += 25;
       reasons.push(`Quotation ${state.quotationStatus}`);
     }
+  }
+  if (focused) {
+    score += 40;
+    reasons.push('Complaint follow-up');
+  } else if (state.focusStages?.length) {
+    // Messaging from a complaint: other updates stay available but come after.
+    score -= 40;
   }
   const timing = timingScore(template, state);
   if (!timing) return null;

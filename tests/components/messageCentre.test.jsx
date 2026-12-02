@@ -162,6 +162,27 @@ describe('Order message centre', () => {
     expect(await within(broadcast).findByRole('link', { name: /\(2\/3\)/ })).toBeInTheDocument();
   });
 
+  it('opens from a complaint with the reference filled in and complaint messages first', async () => {
+    const user = userEvent.setup();
+    const order = booking({ customer: { id: 'c1', name: 'Anu', phone: '919847012345', preferred_language: 'en' } });
+    api.getBooking.mockResolvedValue(order);
+    const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    render(
+      <QueryClientProvider client={queryClient}>
+        <UserProvider>
+          <SendUpdateButton booking={order} templateKey="customer.complaint_acknowledged" initialValues={{ complaint_ref: 'CM-LEAK01', complaint_details: 'Tap leaking again' }} focusStages={['issues', 'quality']} />
+        </UserProvider>
+      </QueryClientProvider>
+    );
+    await user.click(screen.getByRole('button', { name: 'Send update' }));
+
+    const composer = await screen.findByRole('region', { name: 'Compose: Complaint registered' });
+    expect(within(composer).getByLabelText('Complaint reference')).toHaveValue('CM-LEAK01');
+    expect(within(composer).getByLabelText('Message').value).toContain('*CM-LEAK01*');
+    const suggested = screen.getByRole('region', { name: 'Suggested now' });
+    expect(within(suggested).getAllByRole('button')[0]).toHaveAttribute('data-template-key', 'customer.complaint_acknowledged');
+  });
+
   it('keeps working with built-in templates before the messaging migration', async () => {
     const user = userEvent.setup();
     messaging.listMessageTemplateOverrides.mockResolvedValue({ available: false, rows: [] });

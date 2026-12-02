@@ -8,6 +8,9 @@ import { RecordActionBar } from '@/components/data/RecordActions';
 import { Button } from '@/components/ui/button';
 import { SendUpdateButton } from '@/components/messaging/SendUpdateButton';
 import { OrderCommunications } from '@/components/messaging/OrderCommunications';
+import { ComplaintSendUpdateButton } from '@/components/messaging/ComplaintSendUpdateButton';
+import { BookingMessageHistory } from '@/components/messaging/BookingMessageHistory';
+import { complaintBookingId } from '@/lib/messageTemplates/prompts';
 
 // Record drawers for a single complaint or booking.
 
@@ -19,6 +22,12 @@ export function ComplaintDetail({ complaint, onOpenChange }) {
       title={complaint?.reference ?? 'Complaint details'}
       description="Complaint details and current workflow state."
       onClose={() => onOpenChange(false)}
+      actions={complaint ? (
+        <RecordActionBar label="Complaint actions">
+          {complaint.customer?.phone ? <Button asChild variant="outline" size="sm"><a href={`tel:${complaint.customer.phone}`}>Call customer</a></Button> : null}
+          <ComplaintSendUpdateButton complaint={complaint} />
+        </RecordActionBar>
+      ) : null}
       fields={complaint ? [
         ['Status', complaintStatus(complaint.status).label],
         ['Category', humanise(complaint.category)],
@@ -31,7 +40,9 @@ export function ComplaintDetail({ complaint, onOpenChange }) {
         { label: 'Complaint reported', value: formatDateTime(complaint.created_at) },
         { label: `Current status · ${complaintStatus(complaint.status).label}`, value: formatDateTime(complaint.updated_at) },
       ] : []}
-    />
+    >
+      {complaintBookingId(complaint) ? <BookingMessageHistory bookingId={complaintBookingId(complaint)} /> : null}
+    </RecordDrawer>
   );
 }
 
