@@ -2,13 +2,24 @@
  * Built-in order message templates for Joboy operations: 31 customer and 19
  * service-partner messages, each in English, Malayalam and Hindi.
  *
- * The copy follows how Joboy runs a job (joboy.in): a verified service expert
- * is assigned, calls before the visit and wears a Joboy ID card; a visit
- * charge applies on the first visit; spare parts and extra work only after the
- * customer approves; quotation-basis services are inspected, quoted and then
- * approved; cancel/reschedule is free up to 30 minutes before the slot;
- * refunds go to the Joboy wallet within 48 hours; workmanship warranty is
- * 30–60 days.
+ * House style (agreed with Joboy operations):
+ *   - Formal and structured: a bold subject line, "Dear <name>," / "പ്രിയ" /
+ *     "प्रिय", a short body, facts as "*Label:* value" lines and a clear next step.
+ *   - Malayalam uses the respectful "താങ്കൾ" and the words Kerala customers use
+ *     every day (ബുക്കിംഗ്, സർവീസ്, ക്വട്ടേഷൻ) in Malayalam script. English values
+ *     (service names, dates, IDs) sit on labelled lines or in brackets, never
+ *     with a Malayalam suffix glued on.
+ *   - Customers are told about their "service expert"; partners are "partner".
+ *   - Customer messages end with a signature and the customer-care number;
+ *     partner messages end with "<brand> Operations".
+ *
+ * The copy follows how Joboy runs a job (joboy.in): a background-verified
+ * service expert is assigned, calls before the visit and wears a Joboy ID
+ * card; a visit charge applies on the first visit; spare parts and extra work
+ * only after the customer approves; quotation-basis services are inspected,
+ * quoted and then approved; cancel/reschedule is free up to 30 minutes before
+ * the slot; refunds go to the Joboy wallet within 48 hours; workmanship
+ * warranty is 30–60 days.
  *
  * Owners can edit any of these in Control Centre ▸ Templates (stored as an
  * override in crm_message_templates); the code stays the default and
@@ -27,16 +38,24 @@
  *   scope              'partner_safe' = no customer contact or address
  */
 
-const SIGN_OFF = {
-  customer: { en: '– Team {{brand}}', ml: '– ടീം {{brand}}', hi: '– टीम {{brand}}' },
-  partner: { en: '– {{brand}} Operations', ml: '– {{brand}} ഓപ്പറേഷൻസ്', hi: '– {{brand}} ऑपरेशंस' },
+export const SIGN_OFF = {
+  customer: {
+    en: 'Warm regards,\nTeam {{brand}}\n📞 Customer care: {{support_phone?}}',
+    ml: 'സ്നേഹപൂർവ്വം,\nTeam {{brand}}\n📞 Customer care: {{support_phone?}}',
+    hi: 'सादर,\nटीम {{brand}}\n📞 कस्टमर केयर: {{support_phone?}}',
+  },
+  partner: {
+    en: 'Regards,\n{{brand}} Operations',
+    ml: 'ആശംസകളോടെ,\n{{brand}} Operations Team',
+    hi: 'धन्यवाद,\n{{brand}} ऑपरेशंस टीम',
+  },
 };
 
 const ACTIVE = ['pending', 'confirmed', 'rescheduled', 'in_progress'];
 const ALL_STATUSES = ['pending', 'confirmed', 'in_progress', 'completed', 'cancelled', 'rescheduled'];
 
 function signed(audience, bodies) {
-  return Object.fromEntries(Object.entries(bodies).map(([language, text]) => [language, `${text.trim()}\n${SIGN_OFF[audience][language]}`]));
+  return Object.fromEntries(Object.entries(bodies).map(([language, text]) => [language, `${text.trim()}\n\n${SIGN_OFF[audience][language]}`]));
 }
 
 function input(key, label, placeholder, extra = {}) {
@@ -63,7 +82,7 @@ const SLOT_INPUTS = [
 ];
 
 const REPLY_WITHIN = (minutes) => input('reply_within', 'Reply within', `${minutes} minutes`, {
-  default: { en: `${minutes} minutes`, ml: `${minutes} മിനിറ്റ്`, hi: `${minutes} मिनट` },
+  default: { en: `${minutes} minutes`, ml: `${minutes} minutes`, hi: `${minutes} मिनट` },
 });
 
 export const CUSTOMER_TEMPLATES = [
@@ -75,36 +94,45 @@ export const CUSTOMER_TEMPLATES = [
     pricing: 'fixed',
     weight: 10,
     body: {
-      en: `Hi {{customer_name}}, your {{brand}} booking is confirmed ✅
+      en: `*Booking Confirmed* ✅
+
+Dear {{customer_name}},
+Thank you for choosing {{brand}}. Your booking has been confirmed.
 
 *Service:* {{service_name}}
-*Date:* {{service_date}}, {{service_time}}
+*Date & time:* {{service_date}}, {{service_time}}
 *Address:* {{address}}
 *Booking ID:* {{booking_ref}}
 
-We'll share your service expert's details before the visit. A visit charge applies on the first visit; any extra work or spare parts are quoted to you before we start.
+We will share your service expert's details before the visit. Please note that a visit charge applies on the first visit, and any additional work or spare parts will be quoted for your approval before we begin.
 
-Need to change anything? Reply here or call {{support_phone}}.`,
-      ml: `നമസ്കാരം {{customer_name}}, നിങ്ങളുടെ {{brand}} ബുക്കിംഗ് സ്ഥിരീകരിച്ചു ✅
+To make any changes, simply reply to this message.`,
+      ml: `*Booking Confirmed* ✅
 
-*സേവനം:* {{service_name}}
-*തീയതി:* {{service_date}}, {{service_time}}
-*വിലാസം:* {{address}}
-*ബുക്കിംഗ് ഐഡി:* {{booking_ref}}
+പ്രിയ {{customer_name}},
+{{brand}} തിരഞ്ഞെടുത്തതിന് നന്ദി. താങ്കളുടെ booking confirm ചെയ്തിരിക്കുന്നു.
 
-സന്ദർശനത്തിന് മുമ്പ് സർവീസ് എക്സ്പെർട്ടിന്റെ വിവരങ്ങൾ അയക്കും. ആദ്യ സന്ദർശനത്തിന് വിസിറ്റ് ചാർജ് ബാധകമാണ്; അധിക ജോലിക്കോ സ്പെയർ പാർട്സിനോ ഉള്ള തുക ജോലി തുടങ്ങുന്നതിന് മുമ്പ് അറിയിക്കും.
+*Service:* {{service_name}}
+*Date & time:* {{service_date}}, {{service_time}}
+*Address:* {{address}}
+*Booking ID:* {{booking_ref}}
 
-മാറ്റം വേണോ? ഇവിടെ മറുപടി നൽകൂ അല്ലെങ്കിൽ {{support_phone}} ൽ വിളിക്കൂ.`,
-      hi: `नमस्ते {{customer_name}}, आपकी {{brand}} बुकिंग कन्फ़र्म हो गई है ✅
+Visit-ന് മുമ്പായി service expert-ന്റെ details അറിയിക്കുന്നതാണ്. ആദ്യ visit-ന് visit charge ബാധകമാണ്. Additional work-നോ spare parts-നോ ഉള്ള charges, work ആരംഭിക്കുന്നതിന് മുമ്പ് താങ്കളുടെ approval-നായി അറിയിക്കും.
 
-*सेवा:* {{service_name}}
-*तारीख:* {{service_date}}, {{service_time}}
+എന്തെങ്കിലും മാറ്റം ആവശ്യമെങ്കിൽ ഈ message-ന് reply ചെയ്താൽ മതി.`,
+      hi: `*बुकिंग कन्फ़र्म* ✅
+
+प्रिय {{customer_name}},
+{{brand}} चुनने के लिए धन्यवाद। आपकी बुकिंग कन्फ़र्म हो गई है।
+
+*सर्विस:* {{service_name}}
+*तारीख और समय:* {{service_date}}, {{service_time}}
 *पता:* {{address}}
 *बुकिंग आईडी:* {{booking_ref}}
 
-विज़िट से पहले हम आपके सर्विस एक्सपर्ट की जानकारी भेजेंगे। पहली विज़िट पर विज़िट चार्ज लगता है; कोई भी अतिरिक्त काम या स्पेयर पार्ट्स का खर्च काम शुरू करने से पहले बताया जाएगा।
+विज़िट से पहले हम आपको आपके सर्विस एक्सपर्ट की जानकारी भेजेंगे। पहली विज़िट पर विज़िट चार्ज लागू होता है, और किसी भी अतिरिक्त काम या स्पेयर पार्ट्स का खर्च काम शुरू करने से पहले आपकी मंज़ूरी के लिए बताया जाएगा।
 
-कुछ बदलना है? यहाँ जवाब दें या {{support_phone}} पर कॉल करें।`,
+किसी भी बदलाव के लिए बस इस मैसेज का जवाब दें।`,
     },
   }),
   customer('quotation_booking_confirmed', {
@@ -115,70 +143,100 @@ Need to change anything? Reply here or call {{support_phone}}.`,
     pricing: 'quotation',
     weight: 10,
     body: {
-      en: `Hi {{customer_name}}, your {{brand}} booking is confirmed ✅
+      en: `*Inspection Visit Confirmed* ✅
+
+Dear {{customer_name}},
+Thank you for choosing {{brand}}. Your inspection visit has been confirmed.
 
 *Service:* {{service_name}}
-*Inspection visit:* {{service_date}}, {{service_time}}
+*Date & time:* {{service_date}}, {{service_time}}
 *Address:* {{address}}
 *Booking ID:* {{booking_ref}}
 
-This service is priced on *quotation basis*:
-1️⃣ Our expert inspects the work at your place
-2️⃣ You receive a detailed quotation here on WhatsApp
-3️⃣ Work starts only after you approve it
+This service is priced on a *quotation basis*:
+1️⃣ Our service expert inspects the work at your premises.
+2️⃣ You receive a detailed quotation on WhatsApp.
+3️⃣ Work begins only after you approve the quotation.
 
 *Inspection / visit charge:* {{visit_charge?}}
 *Rate chart:* {{rate_chart_link?}}
 *Terms & conditions:* {{terms_link?}}`,
-      ml: `നമസ്കാരം {{customer_name}}, നിങ്ങളുടെ {{brand}} ബുക്കിംഗ് സ്ഥിരീകരിച്ചു ✅
+      ml: `*Inspection Visit Confirmed* ✅
 
-*സേവനം:* {{service_name}}
-*പരിശോധനാ സന്ദർശനം:* {{service_date}}, {{service_time}}
-*വിലാസം:* {{address}}
-*ബുക്കിംഗ് ഐഡി:* {{booking_ref}}
+പ്രിയ {{customer_name}},
+{{brand}} തിരഞ്ഞെടുത്തതിന് നന്ദി. താങ്കളുടെ inspection visit confirm ചെയ്തിരിക്കുന്നു.
 
-ഈ സേവനത്തിന്റെ നിരക്ക് *ക്വട്ടേഷൻ അടിസ്ഥാനത്തിലാണ്*:
-1️⃣ ഞങ്ങളുടെ എക്സ്പെർട്ട് നിങ്ങളുടെ സ്ഥലത്തെത്തി ജോലി പരിശോധിക്കും
-2️⃣ വിശദമായ ക്വട്ടേഷൻ ഇവിടെ WhatsApp ൽ ലഭിക്കും
-3️⃣ നിങ്ങൾ അംഗീകരിച്ചതിന് ശേഷം മാത്രമേ ജോലി തുടങ്ങൂ
+*Service:* {{service_name}}
+*Date & time:* {{service_date}}, {{service_time}}
+*Address:* {{address}}
+*Booking ID:* {{booking_ref}}
 
-*പരിശോധന / വിസിറ്റ് ചാർജ്:* {{visit_charge?}}
-*റേറ്റ് ചാർട്ട്:* {{rate_chart_link?}}
-*നിബന്ധനകൾ:* {{terms_link?}}`,
-      hi: `नमस्ते {{customer_name}}, आपकी {{brand}} बुकिंग कन्फ़र्म हो गई है ✅
+ഈ service-ന്റെ charges *quotation basis*-ൽ ആണ് നിശ്ചയിക്കുന്നത്:
+1️⃣ ഞങ്ങളുടെ service expert സ്ഥലത്തെത്തി work inspect ചെയ്യും.
+2️⃣ വിശദമായ quotation WhatsApp വഴി അയച്ചുതരും.
+3️⃣ താങ്കൾ quotation approve ചെയ്ത ശേഷം മാത്രമേ work ആരംഭിക്കുകയുള്ളൂ.
 
-*सेवा:* {{service_name}}
-*जाँच विज़िट:* {{service_date}}, {{service_time}}
+*Inspection / visit charge:* {{visit_charge?}}
+*Rate chart:* {{rate_chart_link?}}
+*Terms & conditions:* {{terms_link?}}`,
+      hi: `*इंस्पेक्शन विज़िट कन्फ़र्म* ✅
+
+प्रिय {{customer_name}},
+{{brand}} चुनने के लिए धन्यवाद। आपकी इंस्पेक्शन विज़िट कन्फ़र्म हो गई है।
+
+*सर्विस:* {{service_name}}
+*तारीख और समय:* {{service_date}}, {{service_time}}
 *पता:* {{address}}
 *बुकिंग आईडी:* {{booking_ref}}
 
-इस सेवा की कीमत *कोटेशन के आधार पर* तय होती है:
-1️⃣ हमारे एक्सपर्ट आपके यहाँ आकर काम की जाँच करेंगे
-2️⃣ आपको यहीं WhatsApp पर पूरा कोटेशन मिलेगा
-3️⃣ आपकी मंज़ूरी के बाद ही काम शुरू होगा
+इस सर्विस की कीमत *कोटेशन के आधार पर* तय होती है:
+1️⃣ हमारे सर्विस एक्सपर्ट आपके यहाँ आकर काम की जाँच करेंगे।
+2️⃣ आपको WhatsApp पर विस्तृत कोटेशन भेजा जाएगा।
+3️⃣ कोटेशन को आपकी मंज़ूरी मिलने के बाद ही काम शुरू होगा।
 
-*जाँच / विज़िट चार्ज:* {{visit_charge?}}
+*इंस्पेक्शन / विज़िट चार्ज:* {{visit_charge?}}
 *रेट चार्ट:* {{rate_chart_link?}}
 *नियम और शर्तें:* {{terms_link?}}`,
     },
   }),
   customer('details_needed', {
     stage: 'booking',
-    title: 'Need more details',
+    title: 'Additional details required',
     description: 'Ask for photos, a model number, a landmark or a location pin.',
     statuses: ['pending', 'confirmed'],
     weight: -10,
-    inputs: [input('details_needed', 'What do you need?', 'a photo of the appliance and its model number')],
+    inputs: [input('details_needed', 'What do you need?', 'A photo of the appliance and its model number')],
     body: {
-      en: `Hi {{customer_name}}, to get your {{service_name}} booking ({{booking_ref}}) right, could you please share {{details_needed}}?
+      en: `*Additional Details Required*
 
-You can reply here with text, photos or your location pin 📍`,
-      ml: `നമസ്കാരം {{customer_name}}, നിങ്ങളുടെ {{service_name}} ബുക്കിംഗ് ({{booking_ref}}) കൃത്യമാക്കാൻ ദയവായി {{details_needed}} അയച്ചുതരാമോ?
+Dear {{customer_name}},
+To help us prepare for your service visit, could you please share the following details?
 
-ടെക്സ്റ്റ്, ഫോട്ടോ അല്ലെങ്കിൽ ലൊക്കേഷൻ പിൻ ഇവിടെ മറുപടിയായി അയക്കാം 📍`,
-      hi: `नमस्ते {{customer_name}}, आपकी {{service_name}} बुकिंग ({{booking_ref}}) सही से तैयार करने के लिए कृपया {{details_needed}} भेजें।
+*Details required:* {{details_needed}}
+*Service:* {{service_name}}
+*Booking ID:* {{booking_ref}}
 
-आप यहीं टेक्स्ट, फ़ोटो या अपनी लोकेशन पिन भेज सकते हैं 📍`,
+You may reply to this message with text, photos or your location pin 📍.`,
+      ml: `*Additional Details Required*
+
+പ്രിയ {{customer_name}},
+താങ്കളുടെ service visit-നായി തയ്യാറെടുക്കുന്നതിന് താഴെ പറയുന്ന details അയച്ചുതരാമോ?
+
+*Details required:* {{details_needed}}
+*Service:* {{service_name}}
+*Booking ID:* {{booking_ref}}
+
+Text, photos അല്ലെങ്കിൽ location pin 📍 ആയി ഈ message-ന് reply ചെയ്യാവുന്നതാണ്.`,
+      hi: `*अतिरिक्त जानकारी आवश्यक*
+
+प्रिय {{customer_name}},
+आपकी सर्विस विज़िट की तैयारी के लिए कृपया नीचे दी गई जानकारी भेजें।
+
+*आवश्यक जानकारी:* {{details_needed}}
+*सर्विस:* {{service_name}}
+*बुकिंग आईडी:* {{booking_ref}}
+
+आप इस मैसेज के जवाब में टेक्स्ट, फ़ोटो या अपनी लोकेशन पिन 📍 भेज सकते हैं।`,
     },
   }),
   customer('slot_unavailable', {
@@ -189,98 +247,170 @@ You can reply here with text, photos or your location pin 📍`,
     weight: -10,
     inputs: SLOT_INPUTS,
     body: {
-      en: `Hi {{customer_name}}, sorry — the {{service_time}} slot on {{service_date}} for {{service_name}} is fully booked.
+      en: `*Preferred Slot Unavailable*
 
-We can send an expert at:
+Dear {{customer_name}},
+We regret that the time you requested is already fully booked.
+
+*Service:* {{service_name}}
+*Requested slot:* {{service_date}}, {{service_time}}
+
+We can schedule a service expert at either of the following times:
 1️⃣ {{alt_slot_1}}
 2️⃣ {{alt_slot_2}}
 
-Reply 1 or 2 to confirm, or suggest a time that suits you.`,
-      ml: `നമസ്കാരം {{customer_name}}, ക്ഷമിക്കണം — {{service_date}} ന് {{service_time}} ന്റെ {{service_name}} സ്ലോട്ട് ഇതിനകം നിറഞ്ഞു.
+Please reply with *1* or *2* to confirm, or let us know a time that suits you better.`,
+      ml: `*Preferred Slot Unavailable*
 
-ഈ സമയങ്ങളിൽ എക്സ്പെർട്ടിനെ അയക്കാം:
+പ്രിയ {{customer_name}},
+ക്ഷമിക്കണം, താങ്കൾ ആവശ്യപ്പെട്ട slot ഇതിനകം fully booked ആണ്.
+
+*Service:* {{service_name}}
+*Requested slot:* {{service_date}}, {{service_time}}
+
+താഴെ പറയുന്ന slots-ൽ ഏതെങ്കിലും ഒന്നിൽ service expert-നെ അയയ്ക്കാൻ സാധിക്കും:
 1️⃣ {{alt_slot_1}}
 2️⃣ {{alt_slot_2}}
 
-സ്ഥിരീകരിക്കാൻ 1 അല്ലെങ്കിൽ 2 എന്ന് മറുപടി നൽകൂ, അല്ലെങ്കിൽ നിങ്ങൾക്ക് സൗകര്യമുള്ള സമയം പറയൂ.`,
-      hi: `नमस्ते {{customer_name}}, माफ़ कीजिए — {{service_date}} को {{service_time}} का {{service_name}} स्लॉट पूरा भर चुका है।
+Confirm ചെയ്യാൻ *1* അല്ലെങ്കിൽ *2* എന്ന് reply ചെയ്യുക, അല്ലെങ്കിൽ താങ്കൾക്ക് സൗകര്യപ്രദമായ സമയം അറിയിക്കുക.`,
+      hi: `*पसंदीदा समय उपलब्ध नहीं*
 
-हम इन समयों पर एक्सपर्ट भेज सकते हैं:
+प्रिय {{customer_name}},
+हमें खेद है, आपके द्वारा चुना गया समय पहले से पूरी तरह बुक हो चुका है।
+
+*सर्विस:* {{service_name}}
+*चुना गया समय:* {{service_date}}, {{service_time}}
+
+हम इनमें से किसी भी समय पर सर्विस एक्सपर्ट भेज सकते हैं:
 1️⃣ {{alt_slot_1}}
 2️⃣ {{alt_slot_2}}
 
-कन्फ़र्म करने के लिए 1 या 2 लिखकर जवाब दें, या अपनी सुविधा का समय बताएं।`,
+कन्फ़र्म करने के लिए *1* या *2* लिखकर जवाब दें, या अपनी सुविधा का समय बताएं।`,
     },
   }),
   customer('finding_partner', {
     stage: 'booking',
-    title: 'Arranging your expert',
+    title: 'Assigning a service expert',
     description: 'Reassure the customer while a partner is being found.',
     statuses: ['pending', 'confirmed'],
     timing: 'unassigned',
     body: {
-      en: `Hi {{customer_name}}, we're arranging the best available service expert for your {{service_name}} on {{service_date}} ({{booking_ref}}).
+      en: `*Assigning Your Service Expert*
 
-You'll get their name and number as soon as they're confirmed. Thanks for your patience 🙏`,
-      ml: `നമസ്കാരം {{customer_name}}, {{service_date}} ലെ നിങ്ങളുടെ {{service_name}} ({{booking_ref}}) നായി ലഭ്യമായ ഏറ്റവും മികച്ച സർവീസ് എക്സ്പെർട്ടിനെ ഞങ്ങൾ ഏർപ്പാടാക്കുകയാണ്.
+Dear {{customer_name}},
+We are assigning the most suitable service expert for your booking.
 
-സ്ഥിരീകരിച്ചാലുടൻ അവരുടെ പേരും നമ്പറും അയക്കും. ക്ഷമയ്ക്ക് നന്ദി 🙏`,
-      hi: `नमस्ते {{customer_name}}, {{service_date}} को आपकी {{service_name}} ({{booking_ref}}) के लिए हम सबसे अच्छे उपलब्ध सर्विस एक्सपर्ट की व्यवस्था कर रहे हैं।
+*Service:* {{service_name}}
+*Date:* {{service_date}}
+*Booking ID:* {{booking_ref}}
 
-कन्फ़र्म होते ही हम उनका नाम और नंबर भेज देंगे। धैर्य के लिए धन्यवाद 🙏`,
+You will receive the service expert's name and contact number as soon as the assignment is confirmed. Thank you for your patience.`,
+      ml: `*Assigning Your Service Expert*
+
+പ്രിയ {{customer_name}},
+താങ്കളുടെ booking-നായി ഏറ്റവും അനുയോജ്യമായ service expert-നെ assign ചെയ്തുകൊണ്ടിരിക്കുകയാണ്.
+
+*Service:* {{service_name}}
+*Date:* {{service_date}}
+*Booking ID:* {{booking_ref}}
+
+Assignment confirm ആയാലുടൻ service expert-ന്റെ പേരും contact number-ഉം അറിയിക്കുന്നതാണ്. താങ്കളുടെ ക്ഷമയ്ക്ക് നന്ദി.`,
+      hi: `*सर्विस एक्सपर्ट असाइन किया जा रहा है*
+
+प्रिय {{customer_name}},
+हम आपकी बुकिंग के लिए सबसे उपयुक्त सर्विस एक्सपर्ट असाइन कर रहे हैं।
+
+*सर्विस:* {{service_name}}
+*तारीख:* {{service_date}}
+*बुकिंग आईडी:* {{booking_ref}}
+
+असाइनमेंट कन्फ़र्म होते ही हम सर्विस एक्सपर्ट का नाम और संपर्क नंबर भेज देंगे। आपके धैर्य के लिए धन्यवाद।`,
     },
   }),
   customer('partner_assigned', {
     stage: 'assignment',
-    title: 'Expert assigned',
-    description: "Share the assigned expert's name and phone.",
+    title: 'Service expert assigned',
+    description: "Share the assigned service expert's name and phone.",
     statuses: ['pending', 'confirmed', 'rescheduled'],
     requiresPartner: true,
     weight: 15,
     body: {
-      en: `Hi {{customer_name}}, your service expert is confirmed 👷
+      en: `*Service Expert Assigned* 👷
 
-*Expert:* {{partner_name}}
-*Phone:* {{partner_phone}}
-*Visit:* {{service_date}}, {{service_time}}
+Dear {{customer_name}},
+A service expert has been assigned for your visit.
+
+*Service expert:* {{partner_name}}
+*Contact:* {{partner_phone}}
+*Date & time:* {{service_date}}, {{service_time}}
 *Booking ID:* {{booking_ref}}
 
-{{partner_name}} is background-verified and will call you before arriving. Please check for the {{brand}} ID card on arrival.`,
-      ml: `നമസ്കാരം {{customer_name}}, നിങ്ങളുടെ സർവീസ് എക്സ്പെർട്ടിനെ സ്ഥിരീകരിച്ചു 👷
+All {{brand}} service experts are background-verified. Your service expert will call you before arriving — please check for the {{brand}} ID card at the time of the visit.`,
+      ml: `*Service Expert Assigned* 👷
 
-*എക്സ്പെർട്ട്:* {{partner_name}}
-*ഫോൺ:* {{partner_phone}}
-*സന്ദർശനം:* {{service_date}}, {{service_time}}
-*ബുക്കിംഗ് ഐഡി:* {{booking_ref}}
+പ്രിയ {{customer_name}},
+താങ്കളുടെ visit-നായി service expert-നെ assign ചെയ്തിരിക്കുന്നു.
 
-{{partner_name}} പശ്ചാത്തല പരിശോധന പൂർത്തിയാക്കിയ എക്സ്പെർട്ടാണ്; എത്തുന്നതിന് മുമ്പ് നിങ്ങളെ വിളിക്കും. എത്തുമ്പോൾ {{brand}} ഐഡി കാർഡ് ഉറപ്പാക്കുക.`,
-      hi: `नमस्ते {{customer_name}}, आपके सर्विस एक्सपर्ट कन्फ़र्म हो गए हैं 👷
+*Service expert:* {{partner_name}}
+*Contact:* {{partner_phone}}
+*Date & time:* {{service_date}}, {{service_time}}
+*Booking ID:* {{booking_ref}}
 
-*एक्सपर्ट:* {{partner_name}}
-*फ़ोन:* {{partner_phone}}
-*विज़िट:* {{service_date}}, {{service_time}}
+എല്ലാ {{brand}} service experts-ഉം background verification പൂർത്തിയാക്കിയവരാണ്. എത്തുന്നതിന് മുമ്പ് service expert താങ്കളെ call ചെയ്യും. Visit സമയത്ത് {{brand}} ID card ഉറപ്പുവരുത്തുക.`,
+      hi: `*सर्विस एक्सपर्ट असाइन* 👷
+
+प्रिय {{customer_name}},
+आपकी विज़िट के लिए सर्विस एक्सपर्ट असाइन कर दिए गए हैं।
+
+*सर्विस एक्सपर्ट:* {{partner_name}}
+*संपर्क:* {{partner_phone}}
+*तारीख और समय:* {{service_date}}, {{service_time}}
 *बुकिंग आईडी:* {{booking_ref}}
 
-{{partner_name}} का बैकग्राउंड वेरिफ़िकेशन हो चुका है और वे आने से पहले आपको कॉल करेंगे। पहुँचने पर कृपया उनका {{brand}} आईडी कार्ड ज़रूर देखें।`,
+{{brand}} के सभी सर्विस एक्सपर्ट का बैकग्राउंड वेरिफ़िकेशन किया जाता है। आपके सर्विस एक्सपर्ट आने से पहले आपको कॉल करेंगे। विज़िट के समय कृपया उनका {{brand}} आईडी कार्ड ज़रूर देखें।`,
     },
   }),
   customer('partner_changed', {
     stage: 'assignment',
-    title: 'Expert changed',
-    description: 'Tell the customer a different expert will handle the visit.',
+    title: 'Service expert changed',
+    description: 'Tell the customer a different service expert will handle the visit.',
     statuses: ['pending', 'confirmed', 'rescheduled'],
     requiresPartner: true,
     weight: -15,
     body: {
-      en: `Hi {{customer_name}}, a quick update on booking {{booking_ref}}: your visit will now be handled by *{{partner_name}}* ({{partner_phone}}).
+      en: `*Service Expert Updated*
 
-Your slot stays the same — {{service_date}}, {{service_time}}. Sorry for any inconvenience.`,
-      ml: `നമസ്കാരം {{customer_name}}, ബുക്കിംഗ് {{booking_ref}} സംബന്ധിച്ച ഒരു അപ്ഡേറ്റ്: ഇനി നിങ്ങളുടെ സന്ദർശനം *{{partner_name}}* ({{partner_phone}}) ആണ് കൈകാര്യം ചെയ്യുക.
+Dear {{customer_name}},
+Please note that a different service expert will now attend your visit. Your scheduled time remains unchanged.
 
-നിങ്ങളുടെ സമയം മാറ്റമില്ല — {{service_date}}, {{service_time}}. ബുദ്ധിമുട്ടിന് ക്ഷമിക്കണം.`,
-      hi: `नमस्ते {{customer_name}}, बुकिंग {{booking_ref}} पर एक अपडेट: अब आपकी विज़िट *{{partner_name}}* ({{partner_phone}}) करेंगे।
+*Service expert:* {{partner_name}}
+*Contact:* {{partner_phone}}
+*Date & time:* {{service_date}}, {{service_time}}
+*Booking ID:* {{booking_ref}}
 
-आपका समय वही रहेगा — {{service_date}}, {{service_time}}। असुविधा के लिए खेद है।`,
+We apologise for any inconvenience caused.`,
+      ml: `*Service Expert Updated*
+
+പ്രിയ {{customer_name}},
+താങ്കളുടെ visit-ന് ഇനി മറ്റൊരു service expert ആയിരിക്കും എത്തുക. Schedule ചെയ്ത സമയത്തിൽ മാറ്റമില്ല.
+
+*Service expert:* {{partner_name}}
+*Contact:* {{partner_phone}}
+*Date & time:* {{service_date}}, {{service_time}}
+*Booking ID:* {{booking_ref}}
+
+ഉണ്ടായ അസൗകര്യത്തിൽ ഖേദിക്കുന്നു.`,
+      hi: `*सर्विस एक्सपर्ट में बदलाव*
+
+प्रिय {{customer_name}},
+कृपया ध्यान दें कि अब आपकी विज़िट के लिए दूसरे सर्विस एक्सपर्ट आएंगे। आपका तय समय नहीं बदला है।
+
+*सर्विस एक्सपर्ट:* {{partner_name}}
+*संपर्क:* {{partner_phone}}
+*तारीख और समय:* {{service_date}}, {{service_time}}
+*बुकिंग आईडी:* {{booking_ref}}
+
+हुई असुविधा के लिए हमें खेद है।`,
     },
   }),
   customer('visit_reminder', {
@@ -291,97 +421,169 @@ Your slot stays the same — {{service_date}}, {{service_time}}. Sorry for any i
     requiresPartner: true,
     timing: 'day_before',
     body: {
-      en: `Reminder ⏰ Hi {{customer_name}}, your {{service_name}} visit is on {{service_date}} at {{service_time}}.
+      en: `*Visit Reminder* ⏰
 
-*Expert:* {{partner_name}} ({{partner_phone}})
+Dear {{customer_name}},
+This is a reminder of your upcoming {{brand}} service visit.
+
+*Service:* {{service_name}}
+*Date & time:* {{service_date}}, {{service_time}}
+*Service expert:* {{partner_name}} ({{partner_phone}})
 *Address:* {{address}}
 
-Please make sure someone is available at home. Need to reschedule? It's free up to 30 minutes before the visit — just reply here.`,
-      ml: `ഓർമ്മപ്പെടുത്തൽ ⏰ നമസ്കാരം {{customer_name}}, നിങ്ങളുടെ {{service_name}} സന്ദർശനം {{service_date}}, {{service_time}} ന് ആണ്.
+Kindly ensure that someone is available at the premises. If you need to reschedule, you may do so free of charge up to 30 minutes before the visit by replying to this message.`,
+      ml: `*Visit Reminder* ⏰
 
-*എക്സ്പെർട്ട്:* {{partner_name}} ({{partner_phone}})
-*വിലാസം:* {{address}}
+പ്രിയ {{customer_name}},
+താങ്കളുടെ {{brand}} service visit-നെക്കുറിച്ചുള്ള reminder ആണിത്.
 
-ആ സമയത്ത് വീട്ടിൽ ആരെങ്കിലും ഉണ്ടെന്ന് ഉറപ്പാക്കുക. സമയം മാറ്റണോ? സന്ദർശനത്തിന് 30 മിനിറ്റ് മുമ്പ് വരെ സൗജന്യമായി മാറ്റാം — ഇവിടെ മറുപടി നൽകിയാൽ മതി.`,
-      hi: `रिमाइंडर ⏰ नमस्ते {{customer_name}}, आपकी {{service_name}} विज़िट {{service_date}}, {{service_time}} पर है।
+*Service:* {{service_name}}
+*Date & time:* {{service_date}}, {{service_time}}
+*Service expert:* {{partner_name}} ({{partner_phone}})
+*Address:* {{address}}
 
-*एक्सपर्ट:* {{partner_name}} ({{partner_phone}})
+Visit സമയത്ത് വീട്ടിൽ ആരെങ്കിലും ഉണ്ടായിരിക്കാൻ ശ്രദ്ധിക്കുക. Reschedule ചെയ്യണമെങ്കിൽ, visit-ന് 30 മിനിറ്റ് മുമ്പ് വരെ ഈ message-ന് reply ചെയ്ത് free ആയി മാറ്റാവുന്നതാണ്.`,
+      hi: `*विज़िट रिमाइंडर* ⏰
+
+प्रिय {{customer_name}},
+यह आपकी आने वाली {{brand}} सर्विस विज़िट का रिमाइंडर है।
+
+*सर्विस:* {{service_name}}
+*तारीख और समय:* {{service_date}}, {{service_time}}
+*सर्विस एक्सपर्ट:* {{partner_name}} ({{partner_phone}})
 *पता:* {{address}}
 
-कृपया सुनिश्चित करें कि उस समय घर पर कोई मौजूद हो। समय बदलना है? विज़िट से 30 मिनट पहले तक यह मुफ़्त है — बस यहाँ जवाब दें।`,
+कृपया सुनिश्चित करें कि विज़िट के समय घर पर कोई मौजूद रहे। अगर समय बदलना हो, तो विज़िट से 30 मिनट पहले तक इस मैसेज का जवाब देकर बिना किसी शुल्क के बदल सकते हैं।`,
     },
   }),
   customer('partner_on_the_way', {
     stage: 'visit',
-    title: 'Expert on the way',
-    description: 'Send when the expert has left for the job.',
+    title: 'Service expert on the way',
+    description: 'Send when the service expert has left for the job.',
     statuses: ['confirmed', 'rescheduled'],
     requiresPartner: true,
     timing: 'imminent',
-    inputs: [input('eta', 'Expected arrival', 'in 20 minutes / 11:30 am')],
+    inputs: [input('eta', 'Expected arrival', 'In 20 minutes / 11:30 am')],
     body: {
-      en: `Hi {{customer_name}}, {{partner_name}} is on the way for your {{service_name}} 🚗
+      en: `*Service Expert On the Way* 🚗
 
+Dear {{customer_name}},
+Your service expert has left for your visit.
+
+*Service expert:* {{partner_name}}
+*Service:* {{service_name}}
 *Expected arrival:* {{eta}}
-*Expert's phone:* {{partner_phone}}
+*Contact:* {{partner_phone}}
+*Booking ID:* {{booking_ref}}
 
-Booking ID: {{booking_ref}}`,
-      ml: `നമസ്കാരം {{customer_name}}, നിങ്ങളുടെ {{service_name}} നായി {{partner_name}} പുറപ്പെട്ടു 🚗
+Please keep your phone reachable in case the service expert needs directions.`,
+      ml: `*Service Expert On the Way* 🚗
 
-*എത്തുന്ന സമയം (ഏകദേശം):* {{eta}}
-*എക്സ്പെർട്ടിന്റെ ഫോൺ:* {{partner_phone}}
+പ്രിയ {{customer_name}},
+താങ്കളുടെ visit-നായി service expert പുറപ്പെട്ടിരിക്കുന്നു.
 
-ബുക്കിംഗ് ഐഡി: {{booking_ref}}`,
-      hi: `नमस्ते {{customer_name}}, {{partner_name}} आपकी {{service_name}} के लिए रास्ते में हैं 🚗
+*Service expert:* {{partner_name}}
+*Service:* {{service_name}}
+*Expected arrival:* {{eta}}
+*Contact:* {{partner_phone}}
+*Booking ID:* {{booking_ref}}
 
+വഴി ചോദിക്കാൻ service expert call ചെയ്തേക്കാം; ദയവായി phone available ആക്കി വയ്ക്കുക.`,
+      hi: `*सर्विस एक्सपर्ट रास्ते में हैं* 🚗
+
+प्रिय {{customer_name}},
+आपके सर्विस एक्सपर्ट आपकी विज़िट के लिए निकल चुके हैं।
+
+*सर्विस एक्सपर्ट:* {{partner_name}}
+*सर्विस:* {{service_name}}
 *पहुँचने का अनुमानित समय:* {{eta}}
-*एक्सपर्ट का फ़ोन:* {{partner_phone}}
+*संपर्क:* {{partner_phone}}
+*बुकिंग आईडी:* {{booking_ref}}
 
-बुकिंग आईडी: {{booking_ref}}`,
+कृपया अपना फ़ोन उपलब्ध रखें, ताकि ज़रूरत पड़ने पर सर्विस एक्सपर्ट आपसे रास्ता पूछ सकें।`,
     },
   }),
   customer('partner_running_late', {
     stage: 'visit',
-    title: 'Expert running late',
+    title: 'Service expert running late',
     description: 'Apologise for a delay and share the new arrival time.',
     statuses: ['confirmed', 'rescheduled'],
     requiresPartner: true,
     timing: 'overdue',
     inputs: [input('new_eta', 'New expected arrival', '11:45 am')],
     body: {
-      en: `Hi {{customer_name}}, sorry — {{partner_name}} is running late for your {{service_name}} visit.
+      en: `*Slight Delay in Arrival*
 
-*New expected arrival:* {{new_eta}}
+Dear {{customer_name}},
+We apologise — your service expert is running slightly late.
 
-If this doesn't work for you, reply here and we'll reschedule or arrange another expert. If the delay is more than 30 minutes, you can cancel without any charge.`,
-      ml: `നമസ്കാരം {{customer_name}}, ക്ഷമിക്കണം — നിങ്ങളുടെ {{service_name}} സന്ദർശനത്തിന് {{partner_name}} അൽപം വൈകും.
+*Service:* {{service_name}}
+*Service expert:* {{partner_name}}
+*Revised arrival time:* {{new_eta}}
+*Booking ID:* {{booking_ref}}
 
-*പുതിയ എത്തുന്ന സമയം (ഏകദേശം):* {{new_eta}}
+If this time does not suit you, please reply and we will reschedule or arrange another service expert. If the delay exceeds 30 minutes, you may cancel without any charge.`,
+      ml: `*Slight Delay in Arrival*
 
-ഈ സമയം സൗകര്യമല്ലെങ്കിൽ ഇവിടെ മറുപടി നൽകൂ; സമയം മാറ്റുകയോ മറ്റൊരു എക്സ്പെർട്ടിനെ ഏർപ്പാടാക്കുകയോ ചെയ്യാം. 30 മിനിറ്റിൽ കൂടുതൽ വൈകിയാൽ ചാർജ് ഇല്ലാതെ റദ്ദാക്കാം.`,
-      hi: `नमस्ते {{customer_name}}, माफ़ कीजिए — आपकी {{service_name}} विज़िट के लिए {{partner_name}} को थोड़ी देर हो रही है।
+പ്രിയ {{customer_name}},
+ക്ഷമിക്കണം, താങ്കളുടെ service expert എത്താൻ അൽപം വൈകുന്നതാണ്.
 
+*Service:* {{service_name}}
+*Service expert:* {{partner_name}}
+*Revised arrival time:* {{new_eta}}
+*Booking ID:* {{booking_ref}}
+
+ഈ സമയം സൗകര്യപ്രദമല്ലെങ്കിൽ reply ചെയ്യുക; reschedule ചെയ്യുകയോ മറ്റൊരു service expert-നെ arrange ചെയ്യുകയോ ചെയ്യാം. 30 മിനിറ്റിൽ കൂടുതൽ വൈകുകയാണെങ്കിൽ cancellation charge ഇല്ലാതെ booking cancel ചെയ്യാവുന്നതാണ്.`,
+      hi: `*पहुँचने में थोड़ी देरी*
+
+प्रिय {{customer_name}},
+हमें खेद है, आपके सर्विस एक्सपर्ट को पहुँचने में थोड़ी देर हो रही है।
+
+*सर्विस:* {{service_name}}
+*सर्विस एक्सपर्ट:* {{partner_name}}
 *नया अनुमानित समय:* {{new_eta}}
+*बुकिंग आईडी:* {{booking_ref}}
 
-अगर यह समय ठीक नहीं है तो यहाँ जवाब दें, हम समय बदल देंगे या दूसरा एक्सपर्ट भेज देंगे। 30 मिनट से ज़्यादा देरी होने पर आप बिना किसी चार्ज के कैंसल कर सकते हैं।`,
+अगर यह समय आपके लिए सुविधाजनक नहीं है, तो कृपया जवाब दें — हम समय बदल देंगे या दूसरे सर्विस एक्सपर्ट की व्यवस्था करेंगे। 30 मिनट से अधिक देरी होने पर आप बिना किसी शुल्क के बुकिंग कैंसल कर सकते हैं।`,
     },
   }),
   customer('customer_unreachable', {
     stage: 'visit',
-    title: "Couldn't reach you",
+    title: 'Unable to reach the customer',
     description: 'The customer did not answer the call.',
     statuses: ['pending', 'confirmed', 'rescheduled'],
     weight: -15,
     body: {
-      en: `Hi {{customer_name}}, we tried calling you about your {{service_name}} booking ({{booking_ref}}) on {{service_date}} but couldn't reach you.
+      en: `*Unable to Reach You*
 
-Please reply here or call {{support_phone}} so your expert can reach you on time.`,
-      ml: `നമസ്കാരം {{customer_name}}, {{service_date}} ലെ നിങ്ങളുടെ {{service_name}} ബുക്കിംഗിനെ ({{booking_ref}}) കുറിച്ച് സംസാരിക്കാൻ ഞങ്ങൾ വിളിച്ചിരുന്നു, പക്ഷേ ലഭിച്ചില്ല.
+Dear {{customer_name}},
+We tried to call you regarding your upcoming service but could not get through.
 
-എക്സ്പെർട്ടിന് കൃത്യസമയത്ത് നിങ്ങളെ ബന്ധപ്പെടാൻ ദയവായി ഇവിടെ മറുപടി നൽകുകയോ {{support_phone}} ൽ വിളിക്കുകയോ ചെയ്യുക.`,
-      hi: `नमस्ते {{customer_name}}, हमने {{service_date}} की आपकी {{service_name}} बुकिंग ({{booking_ref}}) के बारे में आपको कॉल किया, लेकिन बात नहीं हो पाई।
+*Service:* {{service_name}}
+*Date:* {{service_date}}
+*Booking ID:* {{booking_ref}}
 
-कृपया यहाँ जवाब दें या {{support_phone}} पर कॉल करें, ताकि एक्सपर्ट समय पर आपसे संपर्क कर सकें।`,
+Kindly reply to this message or call our customer care so that your service expert can reach you on time.`,
+      ml: `*Unable to Reach You*
+
+പ്രിയ {{customer_name}},
+താങ്കളുടെ service-നെക്കുറിച്ച് സംസാരിക്കാൻ ഞങ്ങൾ call ചെയ്തിരുന്നു, എന്നാൽ ബന്ധപ്പെടാൻ സാധിച്ചില്ല.
+
+*Service:* {{service_name}}
+*Date:* {{service_date}}
+*Booking ID:* {{booking_ref}}
+
+Service expert-ന് കൃത്യസമയത്ത് താങ്കളെ ബന്ധപ്പെടാൻ, ദയവായി ഈ message-ന് reply ചെയ്യുകയോ ഞങ്ങളുടെ customer care-ൽ call ചെയ്യുകയോ ചെയ്യുക.`,
+      hi: `*आपसे संपर्क नहीं हो सका*
+
+प्रिय {{customer_name}},
+हमने आपकी सर्विस के बारे में आपको कॉल किया था, लेकिन संपर्क नहीं हो सका।
+
+*सर्विस:* {{service_name}}
+*तारीख:* {{service_date}}
+*बुकिंग आईडी:* {{booking_ref}}
+
+कृपया इस मैसेज का जवाब दें या हमारे कस्टमर केयर पर कॉल करें, ताकि सर्विस एक्सपर्ट समय पर आपसे संपर्क कर सकें।`,
     },
   }),
   customer('quotation_shared', {
@@ -393,39 +595,60 @@ Please reply here or call {{support_phone}} so your expert can reach you on time
     quotationVersion: 'first',
     weight: 5,
     body: {
-      en: `Hi {{customer_name}}, here is your quotation for {{service_name}} 📝
-*Booking ID:* {{booking_ref}} · *Quote v{{quotation_version}}*
+      en: `*Quotation for Your Approval* 📝
+
+Dear {{customer_name}},
+Following the inspection, please find below the quotation for your service.
+
+*Service:* {{service_name}}
+*Booking ID:* {{booking_ref}}
+*Quotation:* Version {{quotation_version}}
 
 {{quotation_items}}
 
-*Total:* {{quotation_total}}
-*Valid till:* {{quotation_valid_until}}
-*Full quotation:* {{quotation_link?}}
+*Total amount:* {{quotation_total}}
+*Valid until:* {{quotation_valid_until}}
+*Detailed quotation:* {{quotation_link?}}
 
-Spare parts are billed at actual market rates; if anything changes, we'll ask you again before going ahead.
-Reply *YES* to approve, *NO* to decline, or *CALL* to talk to us.`,
-      ml: `നമസ്കാരം {{customer_name}}, {{service_name}} നുള്ള നിങ്ങളുടെ ക്വട്ടേഷൻ ഇതാ 📝
-*ബുക്കിംഗ് ഐഡി:* {{booking_ref}} · *ക്വട്ടേഷൻ v{{quotation_version}}*
+Spare parts are billed at prevailing market rates. If any change is required, we will seek your approval again before proceeding.
+
+Please reply *YES* to approve, *NO* to decline, or *CALL* if you would like us to call you.`,
+      ml: `*Quotation for Your Approval* 📝
+
+പ്രിയ {{customer_name}},
+Inspection-ന്റെ അടിസ്ഥാനത്തിൽ തയ്യാറാക്കിയ quotation താഴെ നൽകുന്നു.
+
+*Service:* {{service_name}}
+*Booking ID:* {{booking_ref}}
+*Quotation:* Version {{quotation_version}}
 
 {{quotation_items}}
 
-*ആകെ തുക:* {{quotation_total}}
-*സാധുത:* {{quotation_valid_until}} വരെ
-*പൂർണ്ണ ക്വട്ടേഷൻ:* {{quotation_link?}}
+*Total amount:* {{quotation_total}}
+*Valid until:* {{quotation_valid_until}}
+*Detailed quotation:* {{quotation_link?}}
 
-സ്പെയർ പാർട്സിന് യഥാർത്ഥ വിപണി നിരക്കാണ് ഈടാക്കുക; എന്തെങ്കിലും മാറ്റമുണ്ടെങ്കിൽ തുടരുന്നതിന് മുമ്പ് വീണ്ടും നിങ്ങളുടെ അനുമതി ചോദിക്കും.
-അംഗീകരിക്കാൻ *YES*, വേണ്ടെങ്കിൽ *NO*, സംസാരിക്കാൻ *CALL* എന്ന് മറുപടി നൽകൂ.`,
-      hi: `नमस्ते {{customer_name}}, {{service_name}} के लिए आपका कोटेशन यह है 📝
-*बुकिंग आईडी:* {{booking_ref}} · *कोटेशन v{{quotation_version}}*
+Spare parts-ന് നിലവിലെ market rate ആണ് ഈടാക്കുക. എന്തെങ്കിലും മാറ്റം ആവശ്യമായി വന്നാൽ, തുടരുന്നതിന് മുമ്പ് വീണ്ടും താങ്കളുടെ approval തേടുന്നതാണ്.
+
+Approve ചെയ്യാൻ *YES*, decline ചെയ്യാൻ *NO*, ഞങ്ങൾ call ചെയ്യണമെങ്കിൽ *CALL* എന്ന് reply ചെയ്യുക.`,
+      hi: `*कोटेशन – आपकी मंज़ूरी के लिए* 📝
+
+प्रिय {{customer_name}},
+इंस्पेक्शन के आधार पर आपकी सर्विस का कोटेशन नीचे दिया गया है।
+
+*सर्विस:* {{service_name}}
+*बुकिंग आईडी:* {{booking_ref}}
+*कोटेशन:* वर्ज़न {{quotation_version}}
 
 {{quotation_items}}
 
 *कुल राशि:* {{quotation_total}}
 *मान्य:* {{quotation_valid_until}} तक
-*पूरा कोटेशन:* {{quotation_link?}}
+*विस्तृत कोटेशन:* {{quotation_link?}}
 
-स्पेयर पार्ट्स का बिल असली बाज़ार दर पर बनेगा; कुछ भी बदलने पर हम आगे बढ़ने से पहले आपसे दोबारा पूछेंगे।
-मंज़ूरी के लिए *YES*, मना करने के लिए *NO*, या बात करने के लिए *CALL* लिखकर जवाब दें।`,
+स्पेयर पार्ट्स का बिल मौजूदा बाज़ार दर पर बनेगा। किसी भी बदलाव की स्थिति में आगे बढ़ने से पहले हम दोबारा आपकी मंज़ूरी लेंगे।
+
+मंज़ूरी के लिए *YES*, अस्वीकार करने के लिए *NO*, या हमसे बात करने के लिए *CALL* लिखकर जवाब दें।`,
     },
   }),
   customer('quotation_reminder', {
@@ -435,15 +658,39 @@ Reply *YES* to approve, *NO* to decline, or *CALL* to talk to us.`,
     statuses: ACTIVE,
     quotationStatuses: ['sent', 'expired'],
     body: {
-      en: `Hi {{customer_name}}, just checking — have you had a chance to review the quotation of {{quotation_total}} for your {{service_name}} (booking {{booking_ref}})?
+      en: `*Quotation Awaiting Your Approval*
 
-It's valid till {{quotation_valid_until}}. Reply *YES* to go ahead, *NO* to skip, or *CALL* and we'll explain anything that's unclear.`,
-      ml: `നമസ്കാരം {{customer_name}}, നിങ്ങളുടെ {{service_name}} (ബുക്കിംഗ് {{booking_ref}}) നുള്ള {{quotation_total}} ന്റെ ക്വട്ടേഷൻ പരിശോധിക്കാൻ സാധിച്ചോ?
+Dear {{customer_name}},
+This is a gentle reminder that the quotation for your service is awaiting your response.
 
-ഇത് {{quotation_valid_until}} വരെ സാധുവാണ്. തുടരാൻ *YES*, വേണ്ടെങ്കിൽ *NO*, എന്തെങ്കിലും സംശയമുണ്ടെങ്കിൽ *CALL* എന്ന് മറുപടി നൽകൂ.`,
-      hi: `नमस्ते {{customer_name}}, क्या आपने अपनी {{service_name}} (बुकिंग {{booking_ref}}) के लिए {{quotation_total}} का कोटेशन देख लिया?
+*Service:* {{service_name}}
+*Booking ID:* {{booking_ref}}
+*Quotation amount:* {{quotation_total}}
+*Valid until:* {{quotation_valid_until}}
 
-यह {{quotation_valid_until}} तक मान्य है। आगे बढ़ने के लिए *YES*, नहीं चाहिए तो *NO*, या कुछ समझना हो तो *CALL* लिखकर जवाब दें।`,
+Please reply *YES* to proceed, *NO* to decline, or *CALL* if you would like us to explain any item.`,
+      ml: `*Quotation Awaiting Your Approval*
+
+പ്രിയ {{customer_name}},
+താങ്കളുടെ service-നായി അയച്ച quotation ഇപ്പോഴും താങ്കളുടെ reply കാത്തിരിക്കുകയാണെന്ന് ഓർമ്മിപ്പിക്കുന്നു.
+
+*Service:* {{service_name}}
+*Booking ID:* {{booking_ref}}
+*Quotation amount:* {{quotation_total}}
+*Valid until:* {{quotation_valid_until}}
+
+തുടരാൻ *YES*, decline ചെയ്യാൻ *NO*, ഏതെങ്കിലും item-നെക്കുറിച്ച് വിശദീകരണം ആവശ്യമെങ്കിൽ *CALL* എന്ന് reply ചെയ്യുക.`,
+      hi: `*कोटेशन आपकी मंज़ूरी की प्रतीक्षा में*
+
+प्रिय {{customer_name}},
+यह याद दिलाने के लिए है कि आपकी सर्विस का कोटेशन अभी आपके जवाब की प्रतीक्षा में है।
+
+*सर्विस:* {{service_name}}
+*बुकिंग आईडी:* {{booking_ref}}
+*कोटेशन राशि:* {{quotation_total}}
+*मान्य:* {{quotation_valid_until}} तक
+
+आगे बढ़ने के लिए *YES*, अस्वीकार करने के लिए *NO*, या किसी आइटम की जानकारी के लिए *CALL* लिखकर जवाब दें।`,
     },
   }),
   customer('quotation_revised', {
@@ -454,38 +701,56 @@ It's valid till {{quotation_valid_until}}. Reply *YES* to go ahead, *NO* to skip
     quotationStatuses: ['draft'],
     quotationVersion: 'revision',
     weight: 5,
-    inputs: [input('change_reason', 'What changed?', 'the expert found a second leak in the bathroom', { type: 'textarea' })],
+    inputs: [input('change_reason', 'Reason for revision', 'An additional leak was found in the bathroom', { type: 'textarea' })],
     body: {
-      en: `Hi {{customer_name}}, we've revised the quotation for booking {{booking_ref}}: {{change_reason}}
+      en: `*Revised Quotation* 📝
+
+Dear {{customer_name}},
+We have revised the quotation for your service.
+
+*Reason for revision:* {{change_reason}}
+*Booking ID:* {{booking_ref}}
 
 {{quotation_items}}
 
-*New total:* {{quotation_total}}
+*Revised total:* {{quotation_total}}
 *Previous total:* {{previous_quotation_total?}}
-*Valid till:* {{quotation_valid_until}}
-*Full quotation:* {{quotation_link?}}
+*Valid until:* {{quotation_valid_until}}
+*Detailed quotation:* {{quotation_link?}}
 
-Nothing extra is charged without your approval. Reply *YES* to approve or *NO* to decline.`,
-      ml: `നമസ്കാരം {{customer_name}}, ബുക്കിംഗ് {{booking_ref}} ന്റെ ക്വട്ടേഷൻ പുതുക്കി: {{change_reason}}
+No additional charges will be applied without your approval. Please reply *YES* to approve or *NO* to decline.`,
+      ml: `*Revised Quotation* 📝
+
+പ്രിയ {{customer_name}},
+താങ്കളുടെ service-നുള്ള quotation revise ചെയ്തിരിക്കുന്നു.
+
+*Reason for revision:* {{change_reason}}
+*Booking ID:* {{booking_ref}}
 
 {{quotation_items}}
 
-*പുതിയ ആകെ തുക:* {{quotation_total}}
-*മുമ്പത്തെ തുക:* {{previous_quotation_total?}}
-*സാധുത:* {{quotation_valid_until}} വരെ
-*പൂർണ്ണ ക്വട്ടേഷൻ:* {{quotation_link?}}
+*Revised total:* {{quotation_total}}
+*Previous total:* {{previous_quotation_total?}}
+*Valid until:* {{quotation_valid_until}}
+*Detailed quotation:* {{quotation_link?}}
 
-നിങ്ങളുടെ അനുമതിയില്ലാതെ അധിക തുക ഈടാക്കില്ല. അംഗീകരിക്കാൻ *YES*, വേണ്ടെങ്കിൽ *NO* എന്ന് മറുപടി നൽകൂ.`,
-      hi: `नमस्ते {{customer_name}}, बुकिंग {{booking_ref}} का कोटेशन बदला गया है: {{change_reason}}
+താങ്കളുടെ approval ഇല്ലാതെ additional charges ഒന്നും ഈടാക്കുന്നതല്ല. Approve ചെയ്യാൻ *YES*, decline ചെയ്യാൻ *NO* എന്ന് reply ചെയ്യുക.`,
+      hi: `*संशोधित कोटेशन* 📝
+
+प्रिय {{customer_name}},
+आपकी सर्विस का कोटेशन संशोधित किया गया है।
+
+*संशोधन का कारण:* {{change_reason}}
+*बुकिंग आईडी:* {{booking_ref}}
 
 {{quotation_items}}
 
 *नई कुल राशि:* {{quotation_total}}
 *पिछली राशि:* {{previous_quotation_total?}}
 *मान्य:* {{quotation_valid_until}} तक
-*पूरा कोटेशन:* {{quotation_link?}}
+*विस्तृत कोटेशन:* {{quotation_link?}}
 
-आपकी मंज़ूरी के बिना कोई अतिरिक्त चार्ज नहीं लिया जाएगा। मंज़ूरी के लिए *YES* या मना करने के लिए *NO* लिखें।`,
+आपकी मंज़ूरी के बिना कोई अतिरिक्त शुल्क नहीं लिया जाएगा। मंज़ूरी के लिए *YES* या अस्वीकार करने के लिए *NO* लिखकर जवाब दें।`,
     },
   }),
   customer('quotation_approved', {
@@ -496,27 +761,48 @@ Nothing extra is charged without your approval. Reply *YES* to approve or *NO* t
     quotationStatuses: ['approved'],
     inputs: [
       optional('work_schedule', 'Work schedule', 'Mon 2 Dec, 10:00 am – 4:00 pm'),
-      optional('advance_amount', 'Advance to pay', '₹1,000'),
+      optional('advance_amount', 'Advance payable', '₹1,000'),
     ],
     body: {
-      en: `Thank you, {{customer_name}}! Your quotation of {{quotation_total}} for {{service_name}} (booking {{booking_ref}}) is approved ✅
+      en: `*Quotation Approved* ✅
 
-*Work scheduled:* {{work_schedule?}}
-*Advance to pay:* {{advance_amount?}}
+Dear {{customer_name}},
+Thank you for approving the quotation. We will proceed with the work as agreed.
 
-{{partner_name|Our expert}} will start as planned, and we'll keep you updated at every step.`,
-      ml: `നന്ദി {{customer_name}}! {{service_name}} (ബുക്കിംഗ് {{booking_ref}}) നുള്ള {{quotation_total}} ന്റെ ക്വട്ടേഷൻ അംഗീകരിച്ചു ✅
+*Service:* {{service_name}}
+*Booking ID:* {{booking_ref}}
+*Approved amount:* {{quotation_total}}
+*Work schedule:* {{work_schedule?}}
+*Advance payable:* {{advance_amount?}}
+*Service expert:* {{partner_name|To be confirmed}}
 
-*ജോലി നിശ്ചയിച്ച സമയം:* {{work_schedule?}}
-*അടയ്ക്കേണ്ട അഡ്വാൻസ്:* {{advance_amount?}}
+We will keep you informed at every stage of the work.`,
+      ml: `*Quotation Approved* ✅
 
-{{partner_name|ഞങ്ങളുടെ എക്സ്പെർട്ട്}} നിശ്ചയിച്ചതുപോലെ ജോലി തുടങ്ങും; ഓരോ ഘട്ടത്തിലും ഞങ്ങൾ നിങ്ങളെ അറിയിക്കും.`,
-      hi: `धन्यवाद {{customer_name}}! {{service_name}} (बुकिंग {{booking_ref}}) के लिए {{quotation_total}} का आपका कोटेशन मंज़ूर हो गया है ✅
+പ്രിയ {{customer_name}},
+Quotation approve ചെയ്തതിന് നന്ദി. ധാരണ പ്രകാരം work തുടരുന്നതാണ്.
 
+*Service:* {{service_name}}
+*Booking ID:* {{booking_ref}}
+*Approved amount:* {{quotation_total}}
+*Work schedule:* {{work_schedule?}}
+*Advance payable:* {{advance_amount?}}
+*Service expert:* {{partner_name|To be confirmed}}
+
+Work-ന്റെ ഓരോ ഘട്ടത്തിലും ഞങ്ങൾ താങ്കളെ update ചെയ്യുന്നതാണ്.`,
+      hi: `*कोटेशन मंज़ूर* ✅
+
+प्रिय {{customer_name}},
+कोटेशन मंज़ूर करने के लिए धन्यवाद। तय शर्तों के अनुसार काम आगे बढ़ाया जाएगा।
+
+*सर्विस:* {{service_name}}
+*बुकिंग आईडी:* {{booking_ref}}
+*मंज़ूर राशि:* {{quotation_total}}
 *काम का समय:* {{work_schedule?}}
 *एडवांस राशि:* {{advance_amount?}}
+*सर्विस एक्सपर्ट:* {{partner_name|जल्द बताया जाएगा}}
 
-{{partner_name|हमारे एक्सपर्ट}} तय समय पर काम शुरू करेंगे, और हम हर कदम पर आपको अपडेट देते रहेंगे।`,
+काम के हर चरण पर हम आपको जानकारी देते रहेंगे।`,
     },
   }),
   customer('quotation_declined', {
@@ -526,21 +812,33 @@ Nothing extra is charged without your approval. Reply *YES* to approve or *NO* t
     statuses: ALL_STATUSES,
     quotationStatuses: ['declined'],
     body: {
-      en: `Hi {{customer_name}}, we've noted that you don't want to go ahead with the quotation for booking {{booking_ref}}. No work will be done.
+      en: `*Quotation Declined*
 
+Dear {{customer_name}},
+We have noted your decision not to proceed with the quotation. No further work will be carried out.
+
+*Booking ID:* {{booking_ref}}
 *Inspection / visit charge payable:* {{visit_charge?}}
 
-If you change your mind or would like a revised quote, just reply here — we're happy to help.`,
-      ml: `നമസ്കാരം {{customer_name}}, ബുക്കിംഗ് {{booking_ref}} ന്റെ ക്വട്ടേഷനുമായി മുന്നോട്ട് പോകേണ്ടെന്ന് നിങ്ങൾ അറിയിച്ചത് രേഖപ്പെടുത്തി. ജോലി ഒന്നും ചെയ്യില്ല.
+Should you wish to reconsider or request a revised quotation, simply reply to this message — we will be glad to assist.`,
+      ml: `*Quotation Declined*
 
-*അടയ്ക്കേണ്ട പരിശോധന / വിസിറ്റ് ചാർജ്:* {{visit_charge?}}
+പ്രിയ {{customer_name}},
+Quotation-മായി മുന്നോട്ട് പോകേണ്ടതില്ലെന്ന താങ്കളുടെ തീരുമാനം രേഖപ്പെടുത്തിയിരിക്കുന്നു. Further work ഒന്നും ചെയ്യുന്നതല്ല.
 
-മനസ്സ് മാറിയാലോ പുതുക്കിയ ക്വട്ടേഷൻ വേണമെങ്കിലോ ഇവിടെ മറുപടി നൽകൂ — സഹായിക്കാൻ ഞങ്ങൾ സന്തോഷത്തോടെ തയ്യാർ.`,
-      hi: `नमस्ते {{customer_name}}, हमने नोट कर लिया है कि आप बुकिंग {{booking_ref}} के कोटेशन के साथ आगे नहीं बढ़ना चाहते। कोई काम नहीं किया जाएगा।
+*Booking ID:* {{booking_ref}}
+*Inspection / visit charge payable:* {{visit_charge?}}
 
-*देय जाँच / विज़िट चार्ज:* {{visit_charge?}}
+തീരുമാനം പുനഃപരിശോധിക്കാനോ revised quotation ലഭിക്കാനോ ആഗ്രഹിക്കുന്നുവെങ്കിൽ ഈ message-ന് reply ചെയ്യുക — സഹായിക്കാൻ ഞങ്ങൾ സന്തോഷത്തോടെ തയ്യാറാണ്.`,
+      hi: `*कोटेशन अस्वीकार*
 
-अगर आपका मन बदले या आप नया कोटेशन चाहें, तो बस यहाँ जवाब दें — हम खुशी से मदद करेंगे।`,
+प्रिय {{customer_name}},
+हमने कोटेशन के साथ आगे न बढ़ने का आपका निर्णय दर्ज कर लिया है। कोई और काम नहीं किया जाएगा।
+
+*बुकिंग आईडी:* {{booking_ref}}
+*देय इंस्पेक्शन / विज़िट चार्ज:* {{visit_charge?}}
+
+अगर आप दोबारा विचार करना चाहें या संशोधित कोटेशन चाहें, तो बस इस मैसेज का जवाब दें — हमें आपकी सहायता करके खुशी होगी।`,
     },
   }),
   customer('spare_parts_ordered', {
@@ -552,20 +850,44 @@ If you change your mind or would like a revised quote, just reply here — we're
     weight: -5,
     inputs: [input('expected_date', 'Expected next visit', 'Wed, 4 Dec')],
     body: {
-      en: `Hi {{customer_name}}, thanks for approving. The spare parts for your {{service_name}} ({{booking_ref}}) have been ordered 📦
+      en: `*Spare Parts Ordered* 📦
 
-Expected next visit: {{expected_date}}. We'll confirm the exact time before {{partner_name|our expert}} comes back.`,
-      ml: `നമസ്കാരം {{customer_name}}, അംഗീകരിച്ചതിന് നന്ദി. നിങ്ങളുടെ {{service_name}} ({{booking_ref}}) നുള്ള സ്പെയർ പാർട്സ് ഓർഡർ ചെയ്തു 📦
+Dear {{customer_name}},
+Thank you for your approval. The spare parts required for your service have been ordered.
 
-അടുത്ത സന്ദർശനം പ്രതീക്ഷിക്കുന്നത്: {{expected_date}}. {{partner_name|ഞങ്ങളുടെ എക്സ്പെർട്ട്}} തിരികെ വരുന്നതിന് മുമ്പ് കൃത്യ സമയം അറിയിക്കും.`,
-      hi: `नमस्ते {{customer_name}}, मंज़ूरी देने के लिए धन्यवाद। आपकी {{service_name}} ({{booking_ref}}) के स्पेयर पार्ट्स ऑर्डर कर दिए गए हैं 📦
+*Service:* {{service_name}}
+*Booking ID:* {{booking_ref}}
+*Expected next visit:* {{expected_date}}
+*Service expert:* {{partner_name|To be confirmed}}
 
-अगली विज़िट की संभावित तारीख: {{expected_date}}। {{partner_name|हमारे एक्सपर्ट}} के दोबारा आने से पहले हम सही समय बता देंगे।`,
+We will confirm the exact time before the next visit.`,
+      ml: `*Spare Parts Ordered* 📦
+
+പ്രിയ {{customer_name}},
+Approval-ന് നന്ദി. താങ്കളുടെ service-ന് ആവശ്യമായ spare parts order ചെയ്തിരിക്കുന്നു.
+
+*Service:* {{service_name}}
+*Booking ID:* {{booking_ref}}
+*Expected next visit:* {{expected_date}}
+*Service expert:* {{partner_name|To be confirmed}}
+
+അടുത്ത visit-ന് മുമ്പ് കൃത്യമായ സമയം confirm ചെയ്യുന്നതാണ്.`,
+      hi: `*स्पेयर पार्ट्स ऑर्डर किए गए* 📦
+
+प्रिय {{customer_name}},
+मंज़ूरी के लिए धन्यवाद। आपकी सर्विस के लिए ज़रूरी स्पेयर पार्ट्स ऑर्डर कर दिए गए हैं।
+
+*सर्विस:* {{service_name}}
+*बुकिंग आईडी:* {{booking_ref}}
+*अगली विज़िट (संभावित):* {{expected_date}}
+*सर्विस एक्सपर्ट:* {{partner_name|जल्द बताया जाएगा}}
+
+अगली विज़िट से पहले हम सही समय कन्फ़र्म करेंगे।`,
     },
   }),
   customer('job_completed_payment', {
     stage: 'completion',
-    title: 'Job completed – payment due',
+    title: 'Service completed – payment due',
     description: 'Confirm completion and share the amount and payment link.',
     statuses: ['completed'],
     weight: 10,
@@ -574,24 +896,39 @@ Expected next visit: {{expected_date}}. We'll confirm the exact time before {{pa
       optional('payment_link', 'Payment link', 'https://pay.joboy.in/…'),
     ],
     body: {
-      en: `Hi {{customer_name}}, your {{service_name}} is complete ✅ (booking {{booking_ref}})
+      en: `*Service Completed* ✅
 
-*Amount due:* {{amount_due}}
+Dear {{customer_name}},
+We are pleased to inform you that your service has been completed.
+
+*Service:* {{service_name}}
+*Booking ID:* {{booking_ref}}
+*Amount payable:* {{amount_due}}
 *Pay online:* {{payment_link?}}
 
-You can also pay by UPI or card in the {{brand}} app. Your invoice will be in the app's Order History and in your email.`,
-      ml: `നമസ്കാരം {{customer_name}}, നിങ്ങളുടെ {{service_name}} പൂർത്തിയായി ✅ (ബുക്കിംഗ് {{booking_ref}})
+You may also pay via UPI or card in the {{brand}} app. Your invoice will be available in the app under Order History and sent to your registered email.`,
+      ml: `*Service Completed* ✅
 
-*അടയ്ക്കേണ്ട തുക:* {{amount_due}}
-*ഓൺലൈനായി അടയ്ക്കാൻ:* {{payment_link?}}
+പ്രിയ {{customer_name}},
+താങ്കളുടെ service പൂർത്തിയായിരിക്കുന്നു എന്ന് സന്തോഷപൂർവ്വം അറിയിക്കുന്നു.
 
-{{brand}} ആപ്പിൽ UPI അല്ലെങ്കിൽ കാർഡ് വഴിയും അടയ്ക്കാം. ഇൻവോയ്സ് ആപ്പിലെ Order History യിലും നിങ്ങളുടെ ഇമെയിലിലും ലഭിക്കും.`,
-      hi: `नमस्ते {{customer_name}}, आपकी {{service_name}} पूरी हो गई है ✅ (बुकिंग {{booking_ref}})
+*Service:* {{service_name}}
+*Booking ID:* {{booking_ref}}
+*Amount payable:* {{amount_due}}
+*Pay online:* {{payment_link?}}
 
+{{brand}} app-ൽ UPI അല്ലെങ്കിൽ card വഴിയും payment ചെയ്യാം. Invoice app-ലെ Order History-ലും താങ്കളുടെ registered email-ലും ലഭ്യമാകും.`,
+      hi: `*सर्विस पूरी हुई* ✅
+
+प्रिय {{customer_name}},
+हमें यह बताते हुए खुशी है कि आपकी सर्विस पूरी हो गई है।
+
+*सर्विस:* {{service_name}}
+*बुकिंग आईडी:* {{booking_ref}}
 *देय राशि:* {{amount_due}}
 *ऑनलाइन भुगतान:* {{payment_link?}}
 
-आप {{brand}} ऐप में UPI या कार्ड से भी भुगतान कर सकते हैं। आपका इनवॉइस ऐप की Order History और आपके ईमेल में मिलेगा।`,
+आप {{brand}} ऐप में UPI या कार्ड से भी भुगतान कर सकते हैं। आपका इनवॉइस ऐप की Order History में उपलब्ध होगा और आपके रजिस्टर्ड ईमेल पर भेजा जाएगा।`,
     },
   }),
   customer('payment_reminder', {
@@ -605,21 +942,42 @@ You can also pay by UPI or card in the {{brand}} app. Your invoice will be in th
       optional('payment_link', 'Payment link', 'https://pay.joboy.in/…'),
     ],
     body: {
-      en: `Hi {{customer_name}}, a gentle reminder that {{amount_due}} is pending for your {{service_name}} on {{service_date}} (booking {{booking_ref}}).
+      en: `*Payment Reminder*
 
-*Pay here:* {{payment_link?}}
+Dear {{customer_name}},
+This is a gentle reminder that the payment for your recent service is pending.
 
-Already paid? Please ignore this, or reply with the transaction reference and we'll update it.`,
-      ml: `നമസ്കാരം {{customer_name}}, {{service_date}} ലെ നിങ്ങളുടെ {{service_name}} (ബുക്കിംഗ് {{booking_ref}}) നുള്ള {{amount_due}} ഇനിയും അടയ്ക്കാനുണ്ടെന്ന് ഓർമ്മിപ്പിക്കുന്നു.
+*Service:* {{service_name}}
+*Service date:* {{service_date}}
+*Booking ID:* {{booking_ref}}
+*Amount due:* {{amount_due}}
+*Pay online:* {{payment_link?}}
 
-*ഇവിടെ അടയ്ക്കാം:* {{payment_link?}}
+If you have already made the payment, please disregard this message or share the transaction reference so that we can update our records.`,
+      ml: `*Payment Reminder*
 
-ഇതിനകം അടച്ചെങ്കിൽ ഈ സന്ദേശം അവഗണിക്കുക, അല്ലെങ്കിൽ ട്രാൻസാക്ഷൻ റഫറൻസ് മറുപടിയായി അയക്കൂ; ഞങ്ങൾ അപ്ഡേറ്റ് ചെയ്യാം.`,
-      hi: `नमस्ते {{customer_name}}, याद दिला दें कि {{service_date}} की आपकी {{service_name}} (बुकिंग {{booking_ref}}) के {{amount_due}} अभी बाकी हैं।
+പ്രിയ {{customer_name}},
+താങ്കളുടെ സമീപകാല service-ന്റെ payment pending ആണെന്ന് ഓർമ്മിപ്പിക്കുന്നു.
 
-*यहाँ भुगतान करें:* {{payment_link?}}
+*Service:* {{service_name}}
+*Service date:* {{service_date}}
+*Booking ID:* {{booking_ref}}
+*Amount due:* {{amount_due}}
+*Pay online:* {{payment_link?}}
 
-अगर भुगतान हो चुका है तो इस संदेश को नज़रअंदाज़ करें, या ट्रांज़ैक्शन रेफ़रेंस भेजें, हम अपडेट कर देंगे।`,
+ഇതിനകം payment ചെയ്തിട്ടുണ്ടെങ്കിൽ ഈ message അവഗണിക്കുക, അല്ലെങ്കിൽ records update ചെയ്യുന്നതിനായി transaction reference അയച്ചുതരിക.`,
+      hi: `*भुगतान रिमाइंडर*
+
+प्रिय {{customer_name}},
+यह याद दिलाने के लिए है कि आपकी हाल की सर्विस का भुगतान अभी बाकी है।
+
+*सर्विस:* {{service_name}}
+*सर्विस की तारीख:* {{service_date}}
+*बुकिंग आईडी:* {{booking_ref}}
+*देय राशि:* {{amount_due}}
+*ऑनलाइन भुगतान:* {{payment_link?}}
+
+अगर आप भुगतान कर चुके हैं, तो कृपया इस मैसेज को नज़रअंदाज़ करें या ट्रांज़ैक्शन रेफ़रेंस भेजें, ताकि हम अपना रिकॉर्ड अपडेट कर सकें।`,
     },
   }),
   customer('payment_received', {
@@ -632,15 +990,36 @@ Already paid? Please ignore this, or reply with the transaction reference and we
       input('warranty_days', 'Warranty (days)', '30', { default: '30' }),
     ],
     body: {
-      en: `Thank you, {{customer_name}}! We've received {{amount_paid}} for booking {{booking_ref}} 🙏
+      en: `*Payment Received* 🙏
 
-Your service is covered by {{brand}}'s {{warranty_days}}-day workmanship warranty. Keep your job card or invoice, and reply here if the same issue comes back.`,
-      ml: `നന്ദി {{customer_name}}! ബുക്കിംഗ് {{booking_ref}} നുള്ള {{amount_paid}} ലഭിച്ചു 🙏
+Dear {{customer_name}},
+Thank you. We have received your payment.
 
-നിങ്ങളുടെ സേവനത്തിന് {{brand}} ന്റെ {{warranty_days}} ദിവസത്തെ വർക്ക്മാൻഷിപ്പ് വാറന്റി ഉണ്ട്. ജോബ് കാർഡ് അല്ലെങ്കിൽ ഇൻവോയ്സ് സൂക്ഷിക്കുക; അതേ പ്രശ്നം വീണ്ടും വന്നാൽ ഇവിടെ മറുപടി നൽകൂ.`,
-      hi: `धन्यवाद {{customer_name}}! बुकिंग {{booking_ref}} के लिए हमें {{amount_paid}} मिल गए हैं 🙏
+*Amount received:* {{amount_paid}}
+*Booking ID:* {{booking_ref}}
+*Workmanship warranty:* {{warranty_days}} days
 
-आपकी सेवा पर {{brand}} की {{warranty_days}} दिन की वर्कमैनशिप वारंटी है। अपना जॉब कार्ड या इनवॉइस संभालकर रखें, और वही समस्या दोबारा आए तो यहाँ जवाब दें।`,
+Please retain your job card or invoice for warranty claims. If the same issue recurs within the warranty period, simply reply to this message.`,
+      ml: `*Payment Received* 🙏
+
+പ്രിയ {{customer_name}},
+നന്ദി. താങ്കളുടെ payment ലഭിച്ചിരിക്കുന്നു.
+
+*Amount received:* {{amount_paid}}
+*Booking ID:* {{booking_ref}}
+*Workmanship warranty:* {{warranty_days}} days
+
+Warranty claim-നായി job card അല്ലെങ്കിൽ invoice സൂക്ഷിക്കുക. Warranty period-ൽ അതേ issue വീണ്ടും ഉണ്ടായാൽ ഈ message-ന് reply ചെയ്താൽ മതി.`,
+      hi: `*भुगतान प्राप्त हुआ* 🙏
+
+प्रिय {{customer_name}},
+धन्यवाद। हमें आपका भुगतान प्राप्त हो गया है।
+
+*प्राप्त राशि:* {{amount_paid}}
+*बुकिंग आईडी:* {{booking_ref}}
+*वर्कमैनशिप वारंटी:* {{warranty_days}} दिन
+
+वारंटी क्लेम के लिए कृपया अपना जॉब कार्ड या इनवॉइस संभालकर रखें। वारंटी अवधि में वही समस्या दोबारा आने पर बस इस मैसेज का जवाब दें।`,
     },
   }),
   customer('feedback_request', {
@@ -649,15 +1028,33 @@ Your service is covered by {{brand}}'s {{warranty_days}}-day workmanship warrant
     description: 'Ask the customer to rate the service from 1 to 5.',
     statuses: ['completed'],
     body: {
-      en: `Hi {{customer_name}}, how was your {{service_name}} experience (booking {{booking_ref}})?
+      en: `*Share Your Feedback* ⭐
 
-Please rate us from 1 to 5 ⭐ by replying with a number. Your feedback helps us keep {{brand}} reliable for everyone.`,
-      ml: `നമസ്കാരം {{customer_name}}, നിങ്ങളുടെ {{service_name}} അനുഭവം (ബുക്കിംഗ് {{booking_ref}}) എങ്ങനെയുണ്ടായിരുന്നു?
+Dear {{customer_name}},
+Thank you for choosing {{brand}}. We would appreciate your feedback on your recent service.
 
-1 മുതൽ 5 വരെയുള്ള ഒരു നമ്പർ മറുപടിയായി അയച്ച് റേറ്റ് ചെയ്യൂ ⭐ നിങ്ങളുടെ അഭിപ്രായം {{brand}} എല്ലാവർക്കും വിശ്വസനീയമാക്കാൻ സഹായിക്കും.`,
-      hi: `नमस्ते {{customer_name}}, आपकी {{service_name}} (बुकिंग {{booking_ref}}) का अनुभव कैसा रहा?
+*Service:* {{service_name}}
+*Booking ID:* {{booking_ref}}
 
-कृपया 1 से 5 तक कोई नंबर लिखकर हमें रेटिंग दें ⭐ आपकी राय से हम {{brand}} को सबके लिए भरोसेमंद बनाए रखते हैं।`,
+Please rate your experience by replying with a number from *1* (poor) to *5* (excellent). Your feedback helps us serve you better.`,
+      ml: `*Share Your Feedback* ⭐
+
+പ്രിയ {{customer_name}},
+{{brand}} തിരഞ്ഞെടുത്തതിന് നന്ദി. താങ്കളുടെ സമീപകാല service-നെക്കുറിച്ചുള്ള feedback അറിയാൻ ഞങ്ങൾ ആഗ്രഹിക്കുന്നു.
+
+*Service:* {{service_name}}
+*Booking ID:* {{booking_ref}}
+
+*1* (Poor) മുതൽ *5* (Excellent) വരെയുള്ള ഒരു number reply ചെയ്ത് rating നൽകുക. താങ്കളുടെ feedback ഞങ്ങളുടെ service കൂടുതൽ മെച്ചപ്പെടുത്താൻ സഹായിക്കും.`,
+      hi: `*अपनी राय दें* ⭐
+
+प्रिय {{customer_name}},
+{{brand}} चुनने के लिए धन्यवाद। हम आपकी हाल की सर्विस के बारे में आपकी राय जानना चाहेंगे।
+
+*सर्विस:* {{service_name}}
+*बुकिंग आईडी:* {{booking_ref}}
+
+कृपया *1* (खराब) से *5* (बेहतरीन) तक कोई नंबर लिखकर अपने अनुभव को रेटिंग दें। आपकी राय से हमें अपनी सेवा और बेहतर बनाने में मदद मिलती है।`,
     },
   }),
   customer('reschedule_confirmed', {
@@ -667,55 +1064,94 @@ Please rate us from 1 to 5 ⭐ by replying with a number. Your feedback helps us
     statuses: ['rescheduled', 'confirmed'],
     weight: 10,
     body: {
-      en: `Hi {{customer_name}}, your {{service_name}} booking ({{booking_ref}}) has been rescheduled 📅
+      en: `*Booking Rescheduled* 📅
 
+Dear {{customer_name}},
+Your booking has been rescheduled.
+
+*Service:* {{service_name}}
 *New date:* {{service_date}}
 *New time:* {{service_time}}
+*Booking ID:* {{booking_ref}}
 
-We'll remind you before the visit. Reply here if you need any other change.`,
-      ml: `നമസ്കാരം {{customer_name}}, നിങ്ങളുടെ {{service_name}} ബുക്കിംഗ് ({{booking_ref}}) പുതിയ സമയത്തേക്ക് മാറ്റി 📅
+We will send you a reminder before the visit. For any further changes, please reply to this message.`,
+      ml: `*Booking Rescheduled* 📅
 
-*പുതിയ തീയതി:* {{service_date}}
-*പുതിയ സമയം:* {{service_time}}
+പ്രിയ {{customer_name}},
+താങ്കളുടെ booking reschedule ചെയ്തിരിക്കുന്നു.
 
-സന്ദർശനത്തിന് മുമ്പ് ഓർമ്മിപ്പിക്കും. മറ്റെന്തെങ്കിലും മാറ്റം വേണമെങ്കിൽ ഇവിടെ മറുപടി നൽകൂ.`,
-      hi: `नमस्ते {{customer_name}}, आपकी {{service_name}} बुकिंग ({{booking_ref}}) का समय बदल दिया गया है 📅
+*Service:* {{service_name}}
+*New date:* {{service_date}}
+*New time:* {{service_time}}
+*Booking ID:* {{booking_ref}}
 
+Visit-ന് മുമ്പ് reminder അയക്കുന്നതാണ്. മറ്റെന്തെങ്കിലും മാറ്റം ആവശ്യമെങ്കിൽ ഈ message-ന് reply ചെയ്യുക.`,
+      hi: `*बुकिंग का समय बदला गया* 📅
+
+प्रिय {{customer_name}},
+आपकी बुकिंग का समय बदल दिया गया है।
+
+*सर्विस:* {{service_name}}
 *नई तारीख:* {{service_date}}
 *नया समय:* {{service_time}}
+*बुकिंग आईडी:* {{booking_ref}}
 
-विज़िट से पहले हम आपको याद दिलाएंगे। कोई और बदलाव चाहिए तो यहाँ जवाब दें।`,
+विज़िट से पहले हम आपको रिमाइंडर भेजेंगे। किसी और बदलाव के लिए कृपया इस मैसेज का जवाब दें।`,
     },
   }),
   customer('reschedule_needed', {
     stage: 'changes',
-    title: 'We need to reschedule',
+    title: 'Request to reschedule',
     description: 'Joboy has to move the visit; offer two other times.',
     statuses: ['pending', 'confirmed', 'rescheduled'],
     weight: -15,
-    inputs: [input('reason', 'Reason', 'the expert is unwell'), ...SLOT_INPUTS],
+    inputs: [input('reason', 'Reason', 'Service expert unavailable due to illness'), ...SLOT_INPUTS],
     body: {
-      en: `Hi {{customer_name}}, we're sorry — we need to move your {{service_name}} visit on {{service_date}} ({{booking_ref}}) because {{reason}}.
+      en: `*Request to Reschedule*
 
-Available slots:
+Dear {{customer_name}},
+We regret to inform you that we need to reschedule your upcoming visit.
+
+*Service:* {{service_name}}
+*Scheduled date:* {{service_date}}
+*Booking ID:* {{booking_ref}}
+*Reason:* {{reason}}
+
+We can offer the following alternative slots:
 1️⃣ {{alt_slot_1}}
 2️⃣ {{alt_slot_2}}
 
-Reply 1 or 2, or suggest a time that suits you. Sorry for the inconvenience.`,
-      ml: `നമസ്കാരം {{customer_name}}, ക്ഷമിക്കണം — {{reason}} കാരണം {{service_date}} ലെ നിങ്ങളുടെ {{service_name}} സന്ദർശനം ({{booking_ref}}) മാറ്റേണ്ടി വന്നിരിക്കുന്നു.
+Please reply with *1* or *2*, or suggest a time convenient for you. We sincerely apologise for the inconvenience.`,
+      ml: `*Request to Reschedule*
 
-ലഭ്യമായ സമയങ്ങൾ:
+പ്രിയ {{customer_name}},
+താങ്കളുടെ visit reschedule ചെയ്യേണ്ടി വന്നിരിക്കുന്നു എന്ന് ഖേദപൂർവ്വം അറിയിക്കുന്നു.
+
+*Service:* {{service_name}}
+*Scheduled date:* {{service_date}}
+*Booking ID:* {{booking_ref}}
+*Reason:* {{reason}}
+
+താഴെ പറയുന്ന slots ലഭ്യമാണ്:
 1️⃣ {{alt_slot_1}}
 2️⃣ {{alt_slot_2}}
 
-1 അല്ലെങ്കിൽ 2 എന്ന് മറുപടി നൽകൂ, അല്ലെങ്കിൽ സൗകര്യമുള്ള സമയം പറയൂ. ബുദ്ധിമുട്ടിന് ക്ഷമിക്കണം.`,
-      hi: `नमस्ते {{customer_name}}, माफ़ कीजिए — {{reason}} की वजह से हमें {{service_date}} की आपकी {{service_name}} विज़िट ({{booking_ref}}) का समय बदलना होगा।
+*1* അല്ലെങ്കിൽ *2* എന്ന് reply ചെയ്യുക, അല്ലെങ്കിൽ സൗകര്യപ്രദമായ സമയം അറിയിക്കുക. ഉണ്ടായ അസൗകര്യത്തിൽ ആത്മാർത്ഥമായി ഖേദിക്കുന്നു.`,
+      hi: `*समय बदलने का अनुरोध*
 
-उपलब्ध समय:
+प्रिय {{customer_name}},
+हमें खेद के साथ बताना पड़ रहा है कि आपकी आने वाली विज़िट का समय बदलना होगा।
+
+*सर्विस:* {{service_name}}
+*तय तारीख:* {{service_date}}
+*बुकिंग आईडी:* {{booking_ref}}
+*कारण:* {{reason}}
+
+हम ये वैकल्पिक समय दे सकते हैं:
 1️⃣ {{alt_slot_1}}
 2️⃣ {{alt_slot_2}}
 
-1 या 2 लिखकर जवाब दें, या अपनी सुविधा का समय बताएं। असुविधा के लिए खेद है।`,
+कृपया *1* या *2* लिखकर जवाब दें, या अपनी सुविधा का समय बताएं। असुविधा के लिए हमें हार्दिक खेद है।`,
     },
   }),
   customer('cancellation_confirmed', {
@@ -725,15 +1161,36 @@ Reply 1 or 2, or suggest a time that suits you. Sorry for the inconvenience.`,
     statuses: ['cancelled'],
     weight: 10,
     body: {
-      en: `Hi {{customer_name}}, your {{service_name}} booking ({{booking_ref}}) for {{service_date}} has been cancelled as requested.
+      en: `*Booking Cancelled*
 
-If you paid online, any eligible refund will be credited to your {{brand}} wallet within 48 hours (excluding holidays). Whenever you need us again, just message here 👋`,
-      ml: `നമസ്കാരം {{customer_name}}, {{service_date}} ലെ നിങ്ങളുടെ {{service_name}} ബുക്കിംഗ് ({{booking_ref}}) ആവശ്യപ്പെട്ടതുപോലെ റദ്ദാക്കി.
+Dear {{customer_name}},
+As requested, your booking has been cancelled.
 
-ഓൺലൈനായി പണം അടച്ചിട്ടുണ്ടെങ്കിൽ, അർഹമായ റീഫണ്ട് 48 മണിക്കൂറിനുള്ളിൽ (അവധി ദിവസങ്ങൾ ഒഴികെ) നിങ്ങളുടെ {{brand}} വാലറ്റിൽ ക്രെഡിറ്റ് ചെയ്യും. വീണ്ടും ആവശ്യമുള്ളപ്പോൾ ഇവിടെ സന്ദേശം അയച്ചാൽ മതി 👋`,
-      hi: `नमस्ते {{customer_name}}, {{service_date}} की आपकी {{service_name}} बुकिंग ({{booking_ref}}) आपके अनुरोध पर कैंसल कर दी गई है।
+*Service:* {{service_name}}
+*Date:* {{service_date}}
+*Booking ID:* {{booking_ref}}
 
-अगर आपने ऑनलाइन भुगतान किया था, तो लागू रिफ़ंड 48 घंटे में (छुट्टियों को छोड़कर) आपके {{brand}} वॉलेट में आ जाएगा। जब भी ज़रूरत हो, बस यहाँ मैसेज करें 👋`,
+If you paid online, any eligible refund will be credited to your {{brand}} wallet within 48 hours (excluding holidays). We look forward to serving you again — simply message us whenever you need assistance.`,
+      ml: `*Booking Cancelled*
+
+പ്രിയ {{customer_name}},
+താങ്കളുടെ request പ്രകാരം booking cancel ചെയ്തിരിക്കുന്നു.
+
+*Service:* {{service_name}}
+*Date:* {{service_date}}
+*Booking ID:* {{booking_ref}}
+
+Online payment ചെയ്തിട്ടുണ്ടെങ്കിൽ, eligible refund 48 മണിക്കൂറിനുള്ളിൽ (holidays ഒഴികെ) താങ്കളുടെ {{brand}} wallet-ൽ credit ചെയ്യുന്നതാണ്. വീണ്ടും service ആവശ്യമുള്ളപ്പോൾ ഞങ്ങൾക്ക് message അയച്ചാൽ മതി.`,
+      hi: `*बुकिंग कैंसल*
+
+प्रिय {{customer_name}},
+आपके अनुरोध पर आपकी बुकिंग कैंसल कर दी गई है।
+
+*सर्विस:* {{service_name}}
+*तारीख:* {{service_date}}
+*बुकिंग आईडी:* {{booking_ref}}
+
+अगर आपने ऑनलाइन भुगतान किया था, तो लागू रिफ़ंड 48 घंटों के भीतर (छुट्टियों को छोड़कर) आपके {{brand}} वॉलेट में जमा कर दिया जाएगा। जब भी आपको सहायता चाहिए, बस हमें मैसेज करें।`,
     },
   }),
   customer('cancelled_by_us', {
@@ -741,17 +1198,41 @@ If you paid online, any eligible refund will be credited to your {{brand}} walle
     title: 'Cancelled by us',
     description: 'Joboy has to cancel (no partner available, overbooking).',
     statuses: ['cancelled'],
-    inputs: [input('reason', 'Reason', 'no service expert is available in your area on that day')],
+    inputs: [input('reason', 'Reason', 'No service expert available in your area on this date')],
     body: {
-      en: `Hi {{customer_name}}, we're really sorry — we have to cancel your {{service_name}} booking ({{booking_ref}}) on {{service_date}} because {{reason}}.
+      en: `*Booking Cancelled – Our Apologies*
 
-No cancellation charge applies. Reply *REBOOK* and we'll find you the next available slot right away.`,
-      ml: `നമസ്കാരം {{customer_name}}, ഞങ്ങൾ ആത്മാർത്ഥമായി ക്ഷമ ചോദിക്കുന്നു — {{reason}} കാരണം {{service_date}} ലെ നിങ്ങളുടെ {{service_name}} ബുക്കിംഗ് ({{booking_ref}}) റദ്ദാക്കേണ്ടി വന്നിരിക്കുന്നു.
+Dear {{customer_name}},
+We sincerely regret to inform you that we have had to cancel your booking.
 
-റദ്ദാക്കൽ ചാർജ് ഒന്നും ഈടാക്കില്ല. *REBOOK* എന്ന് മറുപടി നൽകിയാൽ അടുത്ത ലഭ്യമായ സമയം ഉടൻ കണ്ടെത്തിത്തരാം.`,
-      hi: `नमस्ते {{customer_name}}, हमें बहुत खेद है — {{reason}} की वजह से हमें {{service_date}} की आपकी {{service_name}} बुकिंग ({{booking_ref}}) कैंसल करनी पड़ रही है।
+*Service:* {{service_name}}
+*Date:* {{service_date}}
+*Booking ID:* {{booking_ref}}
+*Reason:* {{reason}}
 
-कोई कैंसलेशन चार्ज नहीं लगेगा। *REBOOK* लिखकर जवाब दें, हम तुरंत अगला उपलब्ध समय ढूंढ देंगे।`,
+No cancellation charges apply. Please reply *REBOOK* and we will arrange the next available slot for you at the earliest.`,
+      ml: `*Booking Cancelled – Our Apologies*
+
+പ്രിയ {{customer_name}},
+താങ്കളുടെ booking cancel ചെയ്യേണ്ടി വന്നിരിക്കുന്നു എന്ന് ആത്മാർത്ഥമായ ഖേദത്തോടെ അറിയിക്കുന്നു.
+
+*Service:* {{service_name}}
+*Date:* {{service_date}}
+*Booking ID:* {{booking_ref}}
+*Reason:* {{reason}}
+
+Cancellation charges ഒന്നും ബാധകമല്ല. *REBOOK* എന്ന് reply ചെയ്താൽ അടുത്ത available slot എത്രയും വേഗം arrange ചെയ്യുന്നതാണ്.`,
+      hi: `*बुकिंग कैंसल – हमें खेद है*
+
+प्रिय {{customer_name}},
+हमें अत्यंत खेद के साथ बताना पड़ रहा है कि आपकी बुकिंग कैंसल करनी पड़ी है।
+
+*सर्विस:* {{service_name}}
+*तारीख:* {{service_date}}
+*बुकिंग आईडी:* {{booking_ref}}
+*कारण:* {{reason}}
+
+कोई कैंसलेशन शुल्क नहीं लगेगा। *REBOOK* लिखकर जवाब दें, हम जल्द से जल्द अगला उपलब्ध समय तय कर देंगे।`,
     },
   }),
   customer('refund_processed', {
@@ -762,15 +1243,33 @@ No cancellation charge applies. Reply *REBOOK* and we'll find you the next avail
     weight: -10,
     inputs: [input('refund_amount', 'Refund amount', '₹499', { prefill: 'price' })],
     body: {
-      en: `Hi {{customer_name}}, your refund of {{refund_amount}} for booking {{booking_ref}} has been processed to your {{brand}} wallet 💰
+      en: `*Refund Processed* 💰
 
-It should reflect within 48 hours (excluding holidays). Questions? Write to {{support_email}} or call {{support_phone}}.`,
-      ml: `നമസ്കാരം {{customer_name}}, ബുക്കിംഗ് {{booking_ref}} നുള്ള {{refund_amount}} റീഫണ്ട് നിങ്ങളുടെ {{brand}} വാലറ്റിലേക്ക് പ്രോസസ് ചെയ്തു 💰
+Dear {{customer_name}},
+Your refund has been processed to your {{brand}} wallet.
 
-48 മണിക്കൂറിനുള്ളിൽ (അവധി ദിവസങ്ങൾ ഒഴികെ) ഇത് കാണാം. സംശയങ്ങൾക്ക് {{support_email}} ലേക്ക് എഴുതുകയോ {{support_phone}} ൽ വിളിക്കുകയോ ചെയ്യുക.`,
-      hi: `नमस्ते {{customer_name}}, बुकिंग {{booking_ref}} का {{refund_amount}} का रिफ़ंड आपके {{brand}} वॉलेट में प्रोसेस कर दिया गया है 💰
+*Refund amount:* {{refund_amount}}
+*Booking ID:* {{booking_ref}}
 
-यह 48 घंटे में (छुट्टियों को छोड़कर) दिखने लगेगा। कोई सवाल हो तो {{support_email}} पर लिखें या {{support_phone}} पर कॉल करें।`,
+The amount should reflect within 48 hours (excluding holidays). For any queries, please write to {{support_email}} or contact our customer care.`,
+      ml: `*Refund Processed* 💰
+
+പ്രിയ {{customer_name}},
+താങ്കളുടെ refund {{brand}} wallet-ലേക്ക് process ചെയ്തിരിക്കുന്നു.
+
+*Refund amount:* {{refund_amount}}
+*Booking ID:* {{booking_ref}}
+
+48 മണിക്കൂറിനുള്ളിൽ (holidays ഒഴികെ) amount wallet-ൽ കാണാവുന്നതാണ്. സംശയങ്ങൾക്ക് {{support_email}} എന്ന email-ൽ എഴുതുകയോ customer care-ൽ ബന്ധപ്പെടുകയോ ചെയ്യുക.`,
+      hi: `*रिफ़ंड प्रोसेस हो गया* 💰
+
+प्रिय {{customer_name}},
+आपका रिफ़ंड आपके {{brand}} वॉलेट में प्रोसेस कर दिया गया है।
+
+*रिफ़ंड राशि:* {{refund_amount}}
+*बुकिंग आईडी:* {{booking_ref}}
+
+यह राशि 48 घंटों के भीतर (छुट्टियों को छोड़कर) दिखने लगेगी। किसी भी प्रश्न के लिए कृपया {{support_email}} पर लिखें या हमारे कस्टमर केयर से संपर्क करें।`,
     },
   }),
   customer('complaint_acknowledged', {
@@ -781,15 +1280,36 @@ It should reflect within 48 hours (excluding holidays). Questions? Write to {{su
     weight: -10,
     inputs: [input('complaint_ref', 'Complaint reference', 'CM-LEAK01')],
     body: {
-      en: `Hi {{customer_name}}, we're sorry about the trouble with your {{service_name}} (booking {{booking_ref}}).
+      en: `*Complaint Registered*
 
-Your complaint is registered as *{{complaint_ref}}*. Our team will get back to you within 24 hours.`,
-      ml: `നമസ്കാരം {{customer_name}}, നിങ്ങളുടെ {{service_name}} (ബുക്കിംഗ് {{booking_ref}}) ലുണ്ടായ ബുദ്ധിമുട്ടിൽ ഞങ്ങൾ ഖേദിക്കുന്നു.
+Dear {{customer_name}},
+We are sorry for the inconvenience you have experienced. Your complaint has been registered and is being looked into.
 
-നിങ്ങളുടെ പരാതി *{{complaint_ref}}* എന്ന നമ്പറിൽ രജിസ്റ്റർ ചെയ്തു. 24 മണിക്കൂറിനുള്ളിൽ ഞങ്ങളുടെ ടീം ബന്ധപ്പെടും.`,
-      hi: `नमस्ते {{customer_name}}, आपकी {{service_name}} (बुकिंग {{booking_ref}}) में हुई परेशानी के लिए हमें खेद है।
+*Complaint ID:* {{complaint_ref}}
+*Service:* {{service_name}}
+*Booking ID:* {{booking_ref}}
 
-आपकी शिकायत *{{complaint_ref}}* नंबर से दर्ज कर ली गई है। हमारी टीम 24 घंटे के अंदर आपसे संपर्क करेगी।`,
+Our team will contact you within 24 hours. Thank you for your patience.`,
+      ml: `*Complaint Registered*
+
+പ്രിയ {{customer_name}},
+താങ്കൾക്ക് ഉണ്ടായ ബുദ്ധിമുട്ടിൽ ഞങ്ങൾ ആത്മാർത്ഥമായി ഖേദിക്കുന്നു. താങ്കളുടെ complaint register ചെയ്തിട്ടുണ്ട്; ഇത് പരിശോധിച്ചുവരികയാണ്.
+
+*Complaint ID:* {{complaint_ref}}
+*Service:* {{service_name}}
+*Booking ID:* {{booking_ref}}
+
+24 മണിക്കൂറിനുള്ളിൽ ഞങ്ങളുടെ team താങ്കളെ ബന്ധപ്പെടുന്നതാണ്. ക്ഷമയ്ക്ക് നന്ദി.`,
+      hi: `*शिकायत दर्ज*
+
+प्रिय {{customer_name}},
+आपको हुई असुविधा के लिए हमें खेद है। आपकी शिकायत दर्ज कर ली गई है और इसकी जाँच की जा रही है।
+
+*शिकायत आईडी:* {{complaint_ref}}
+*सर्विस:* {{service_name}}
+*बुकिंग आईडी:* {{booking_ref}}
+
+हमारी टीम 24 घंटों के भीतर आपसे संपर्क करेगी। आपके धैर्य के लिए धन्यवाद।`,
     },
   }),
   customer('warranty_revisit', {
@@ -801,27 +1321,42 @@ Your complaint is registered as *{{complaint_ref}}*. Our team will get back to y
     weight: -15,
     inputs: [input('revisit_date', 'Revisit date', 'Thu, 5 Dec'), input('revisit_time', 'Revisit time', '10:00 am')],
     body: {
-      en: `Hi {{customer_name}}, we've scheduled a free warranty revisit for your {{service_name}} (booking {{booking_ref}}) 🔧
+      en: `*Warranty Revisit Scheduled* 🔧
 
+Dear {{customer_name}},
+A free warranty revisit has been scheduled for your service.
+
+*Service:* {{service_name}}
+*Booking ID:* {{booking_ref}}
 *Date:* {{revisit_date}}
 *Time:* {{revisit_time}}
-*Expert:* {{partner_name}}
+*Service expert:* {{partner_name}}
 
-Please keep your job card or invoice handy. The warranty covers the issue fixed in the original job.`,
-      ml: `നമസ്കാരം {{customer_name}}, നിങ്ങളുടെ {{service_name}} (ബുക്കിംഗ് {{booking_ref}}) നായി സൗജന്യ വാറന്റി റീവിസിറ്റ് നിശ്ചയിച്ചു 🔧
+Kindly keep your job card or invoice ready. The warranty covers the issue attended to during the original service.`,
+      ml: `*Warranty Revisit Scheduled* 🔧
 
-*തീയതി:* {{revisit_date}}
-*സമയം:* {{revisit_time}}
-*എക്സ്പെർട്ട്:* {{partner_name}}
+പ്രിയ {{customer_name}},
+താങ്കളുടെ service-നായി ഒരു free warranty revisit schedule ചെയ്തിരിക്കുന്നു.
 
-ജോബ് കാർഡ് അല്ലെങ്കിൽ ഇൻവോയ്സ് കയ്യിൽ കരുതുക. ആദ്യ ജോലിയിൽ പരിഹരിച്ച പ്രശ്നത്തിനാണ് വാറന്റി ബാധകം.`,
-      hi: `नमस्ते {{customer_name}}, आपकी {{service_name}} (बुकिंग {{booking_ref}}) के लिए मुफ़्त वारंटी विज़िट तय कर दी गई है 🔧
+*Service:* {{service_name}}
+*Booking ID:* {{booking_ref}}
+*Date:* {{revisit_date}}
+*Time:* {{revisit_time}}
+*Service expert:* {{partner_name}}
 
+ദയവായി job card അല്ലെങ്കിൽ invoice തയ്യാറാക്കി വയ്ക്കുക. ആദ്യ service-ൽ പരിഹരിച്ച issue-നാണ് warranty ബാധകം.`,
+      hi: `*वारंटी विज़िट तय* 🔧
+
+प्रिय {{customer_name}},
+आपकी सर्विस के लिए मुफ़्त वारंटी विज़िट तय कर दी गई है।
+
+*सर्विस:* {{service_name}}
+*बुकिंग आईडी:* {{booking_ref}}
 *तारीख:* {{revisit_date}}
 *समय:* {{revisit_time}}
-*एक्सपर्ट:* {{partner_name}}
+*सर्विस एक्सपर्ट:* {{partner_name}}
 
-कृपया अपना जॉब कार्ड या इनवॉइस तैयार रखें। वारंटी उसी समस्या पर लागू है जो पिछले काम में ठीक की गई थी।`,
+कृपया अपना जॉब कार्ड या इनवॉइस तैयार रखें। वारंटी उसी समस्या पर लागू है जिसका समाधान पिछली सर्विस में किया गया था।`,
     },
   }),
   customer('complaint_resolved', {
@@ -831,15 +1366,30 @@ Please keep your job card or invoice handy. The warranty covers the issue fixed 
     statuses: ['completed'],
     weight: -15,
     body: {
-      en: `Hi {{customer_name}}, we've marked the issue on booking {{booking_ref}} as resolved.
+      en: `*Issue Resolved*
 
-Is everything working well now? Reply *YES* if you're happy, or tell us what's still wrong and we'll fix it.`,
-      ml: `നമസ്കാരം {{customer_name}}, ബുക്കിംഗ് {{booking_ref}} ലെ പ്രശ്നം പരിഹരിച്ചതായി ഞങ്ങൾ രേഖപ്പെടുത്തി.
+Dear {{customer_name}},
+We are glad to inform you that the issue related to your booking has been resolved.
 
-ഇപ്പോൾ എല്ലാം ശരിയായി പ്രവർത്തിക്കുന്നുണ്ടോ? തൃപ്തിയുണ്ടെങ്കിൽ *YES* എന്ന് മറുപടി നൽകൂ, അല്ലെങ്കിൽ ഇനിയും എന്താണ് പ്രശ്നമെന്ന് പറയൂ — ഞങ്ങൾ പരിഹരിക്കാം.`,
-      hi: `नमस्ते {{customer_name}}, हमने बुकिंग {{booking_ref}} की समस्या को हल के रूप में दर्ज कर लिया है।
+*Booking ID:* {{booking_ref}}
 
-क्या अब सब ठीक चल रहा है? संतुष्ट हैं तो *YES* लिखें, या बताएं कि अभी भी क्या गड़बड़ है — हम उसे ठीक करेंगे।`,
+Could you please confirm that everything is working well? Reply *YES* if you are satisfied, or let us know if anything still needs attention and we will act on it promptly.`,
+      ml: `*Issue Resolved*
+
+പ്രിയ {{customer_name}},
+താങ്കളുടെ booking-മായി ബന്ധപ്പെട്ട issue resolve ചെയ്തിരിക്കുന്നു എന്ന് സന്തോഷപൂർവ്വം അറിയിക്കുന്നു.
+
+*Booking ID:* {{booking_ref}}
+
+ഇപ്പോൾ എല്ലാം ശരിയായി work ചെയ്യുന്നുണ്ടെന്ന് ദയവായി confirm ചെയ്യാമോ? Satisfied ആണെങ്കിൽ *YES* എന്ന് reply ചെയ്യുക; ഇനിയും എന്തെങ്കിലും ശ്രദ്ധിക്കേണ്ടതുണ്ടെങ്കിൽ അറിയിക്കുക, ഉടൻ നടപടി സ്വീകരിക്കുന്നതാണ്.`,
+      hi: `*समस्या का समाधान*
+
+प्रिय {{customer_name}},
+हमें यह बताते हुए खुशी है कि आपकी बुकिंग से जुड़ी समस्या का समाधान हो गया है।
+
+*बुकिंग आईडी:* {{booking_ref}}
+
+क्या आप पुष्टि कर सकते हैं कि अब सब ठीक काम कर रहा है? संतुष्ट हों तो *YES* लिखें, या बताएं कि क्या अभी भी ध्यान देने की ज़रूरत है — हम तुरंत कार्रवाई करेंगे।`,
     },
   }),
   customer('rate_chart', {
@@ -849,27 +1399,42 @@ Is everything working well now? Reply *YES* if you're happy, or tell us what's s
     statuses: [],
     weight: -20,
     body: {
-      en: `Hi {{customer_name}}, here are the rates for {{service_name}} 💰
+      en: `*Service Rates* 💰
+
+Dear {{customer_name}},
+Please find the rate details for your service below.
+
+*Service:* {{service_name}}
 
 {{rate_summary?}}
 
-*Full rate chart:* {{rate_chart_link}}
+*Complete rate chart:* {{rate_chart_link}}
 
-A visit charge applies on the first visit. Spare parts are billed at actual market rates, and custom work is quoted before we start.`,
-      ml: `നമസ്കാരം {{customer_name}}, {{service_name}} ന്റെ നിരക്കുകൾ ഇതാ 💰
+Please note: a visit charge applies on the first visit, spare parts are billed at prevailing market rates, and any custom work is quoted for your approval before it begins.`,
+      ml: `*Service Rates* 💰
+
+പ്രിയ {{customer_name}},
+താങ്കളുടെ service-ന്റെ rate details താഴെ നൽകുന്നു.
+
+*Service:* {{service_name}}
 
 {{rate_summary?}}
 
-*പൂർണ്ണ റേറ്റ് ചാർട്ട്:* {{rate_chart_link}}
+*Complete rate chart:* {{rate_chart_link}}
 
-ആദ്യ സന്ദർശനത്തിന് വിസിറ്റ് ചാർജ് ബാധകമാണ്. സ്പെയർ പാർട്സിന് യഥാർത്ഥ വിപണി നിരക്ക് ഈടാക്കും; പ്രത്യേക ജോലികൾക്ക് തുടങ്ങുന്നതിന് മുമ്പ് ക്വട്ടേഷൻ നൽകും.`,
-      hi: `नमस्ते {{customer_name}}, {{service_name}} के रेट ये हैं 💰
+ശ്രദ്ധിക്കുക: ആദ്യ visit-ന് visit charge ബാധകമാണ്. Spare parts-ന് നിലവിലെ market rate ഈടാക്കും. Custom work-ന്, ആരംഭിക്കുന്നതിന് മുമ്പ് quotation നൽകി താങ്കളുടെ approval വാങ്ങുന്നതാണ്.`,
+      hi: `*सर्विस रेट* 💰
+
+प्रिय {{customer_name}},
+आपकी सर्विस के रेट की जानकारी नीचे दी गई है।
+
+*सर्विस:* {{service_name}}
 
 {{rate_summary?}}
 
 *पूरा रेट चार्ट:* {{rate_chart_link}}
 
-पहली विज़िट पर विज़िट चार्ज लगता है। स्पेयर पार्ट्स असली बाज़ार दर पर लगते हैं, और खास काम के लिए शुरू करने से पहले कोटेशन दिया जाता है।`,
+कृपया ध्यान दें: पहली विज़िट पर विज़िट चार्ज लागू होता है, स्पेयर पार्ट्स मौजूदा बाज़ार दर पर लिए जाते हैं, और किसी भी विशेष काम के लिए शुरू करने से पहले कोटेशन देकर आपकी मंज़ूरी ली जाती है।`,
     },
   }),
   customer('terms_and_conditions', {
@@ -879,36 +1444,45 @@ A visit charge applies on the first visit. Spare parts are billed at actual mark
     statuses: [],
     weight: -20,
     body: {
-      en: `Hi {{customer_name}}, here are the key terms for your {{brand}} booking {{booking_ref}} 📄
+      en: `*Key Terms & Conditions* 📄
 
-• A visit charge applies on the expert's first visit
-• Extra work or spare parts only after your approval
-• Free cancel / reschedule up to 30 minutes before your slot
-• Workmanship warranty of 30–60 days depending on the service (keep your job card / invoice)
-• Pay via the {{brand}} app, UPI or card; the invoice comes to your email
-• Refunds for online payments go to your {{brand}} wallet within 48 hours
+Dear {{customer_name}},
+Please find below the key terms applicable to your booking (Booking ID: {{booking_ref}}).
+
+• A visit charge applies on the service expert's first visit.
+• Additional work or spare parts are taken up only after your approval.
+• Bookings can be cancelled or rescheduled free of charge up to 30 minutes before the scheduled slot.
+• Workmanship is covered by a 30–60 day warranty, depending on the service. Please retain your job card or invoice.
+• Payments can be made through the {{brand}} app, UPI or card; the invoice is sent to your registered email.
+• Refunds for online payments are credited to your {{brand}} wallet within 48 hours.
 
 *Terms & conditions:* {{terms_link}}
 *Cancellation policy:* {{cancellation_policy_link?}}`,
-      ml: `നമസ്കാരം {{customer_name}}, നിങ്ങളുടെ {{brand}} ബുക്കിംഗ് {{booking_ref}} ന്റെ പ്രധാന നിബന്ധനകൾ 📄
+      ml: `*Key Terms & Conditions* 📄
 
-• എക്സ്പെർട്ടിന്റെ ആദ്യ സന്ദർശനത്തിന് വിസിറ്റ് ചാർജ് ബാധകമാണ്
-• അധിക ജോലിയും സ്പെയർ പാർട്സും നിങ്ങളുടെ അനുമതിക്ക് ശേഷം മാത്രം
-• സ്ലോട്ടിന് 30 മിനിറ്റ് മുമ്പ് വരെ സൗജന്യമായി റദ്ദാക്കാം / സമയം മാറ്റാം
-• സേവനമനുസരിച്ച് 30–60 ദിവസത്തെ വർക്ക്മാൻഷിപ്പ് വാറന്റി (ജോബ് കാർഡ് / ഇൻവോയ്സ് സൂക്ഷിക്കുക)
-• {{brand}} ആപ്പ്, UPI അല്ലെങ്കിൽ കാർഡ് വഴി പണം അടയ്ക്കാം; ഇൻവോയ്സ് ഇമെയിലിൽ ലഭിക്കും
-• ഓൺലൈൻ പേയ്മെന്റുകളുടെ റീഫണ്ട് 48 മണിക്കൂറിനുള്ളിൽ {{brand}} വാലറ്റിലേക്ക്
+പ്രിയ {{customer_name}},
+താങ്കളുടെ booking-ന് (Booking ID: {{booking_ref}}) ബാധകമായ പ്രധാന terms താഴെ നൽകുന്നു.
 
-*നിബന്ധനകളും വ്യവസ്ഥകളും:* {{terms_link}}
-*റദ്ദാക്കൽ നയം:* {{cancellation_policy_link?}}`,
-      hi: `नमस्ते {{customer_name}}, आपकी {{brand}} बुकिंग {{booking_ref}} की मुख्य शर्तें 📄
+• Service expert-ന്റെ ആദ്യ visit-ന് visit charge ബാധകമാണ്.
+• Additional work-ഉം spare parts-ഉം താങ്കളുടെ approval-ന് ശേഷം മാത്രം.
+• Scheduled slot-ന് 30 മിനിറ്റ് മുമ്പ് വരെ booking free ആയി cancel അല്ലെങ്കിൽ reschedule ചെയ്യാം.
+• Service അനുസരിച്ച് 30–60 days workmanship warranty ലഭിക്കും. Job card അല്ലെങ്കിൽ invoice സൂക്ഷിക്കുക.
+• {{brand}} app, UPI അല്ലെങ്കിൽ card വഴി payment ചെയ്യാം; invoice താങ്കളുടെ registered email-ലേക്ക് അയക്കും.
+• Online payments-ന്റെ refund 48 മണിക്കൂറിനുള്ളിൽ {{brand}} wallet-ൽ credit ചെയ്യും.
 
-• एक्सपर्ट की पहली विज़िट पर विज़िट चार्ज लगता है
-• अतिरिक्त काम या स्पेयर पार्ट्स सिर्फ़ आपकी मंज़ूरी के बाद
-• स्लॉट से 30 मिनट पहले तक मुफ़्त कैंसल / समय बदलाव
-• सेवा के अनुसार 30–60 दिन की वर्कमैनशिप वारंटी (जॉब कार्ड / इनवॉइस संभालकर रखें)
-• {{brand}} ऐप, UPI या कार्ड से भुगतान करें; इनवॉइस आपके ईमेल पर आएगा
-• ऑनलाइन भुगतान का रिफ़ंड 48 घंटे में {{brand}} वॉलेट में
+*Terms & conditions:* {{terms_link}}
+*Cancellation policy:* {{cancellation_policy_link?}}`,
+      hi: `*मुख्य नियम और शर्तें* 📄
+
+प्रिय {{customer_name}},
+आपकी बुकिंग (बुकिंग आईडी: {{booking_ref}}) पर लागू मुख्य शर्तें नीचे दी गई हैं।
+
+• सर्विस एक्सपर्ट की पहली विज़िट पर विज़िट चार्ज लागू होता है।
+• अतिरिक्त काम या स्पेयर पार्ट्स केवल आपकी मंज़ूरी के बाद।
+• तय समय से 30 मिनट पहले तक बुकिंग मुफ़्त में कैंसल या रीशेड्यूल की जा सकती है।
+• सर्विस के अनुसार 30–60 दिनों की वर्कमैनशिप वारंटी। कृपया अपना जॉब कार्ड या इनवॉइस संभालकर रखें।
+• भुगतान {{brand}} ऐप, UPI या कार्ड से किया जा सकता है; इनवॉइस आपके रजिस्टर्ड ईमेल पर भेजा जाता है।
+• ऑनलाइन भुगतान का रिफ़ंड 48 घंटों के भीतर आपके {{brand}} वॉलेट में जमा किया जाता है।
 
 *नियम और शर्तें:* {{terms_link}}
 *कैंसलेशन पॉलिसी:* {{cancellation_policy_link?}}`,
@@ -928,33 +1502,45 @@ export const PARTNER_TEMPLATES = [
     weight: 10,
     inputs: [REPLY_WITHIN(15)],
     body: {
-      en: `Hi {{partner_name}}, new {{brand}} job available 🛠️
+      en: `*New Job Available* 🛠️
+
+Dear {{partner_name}},
+A new {{brand}} job is available in your area. Please let us know if you can take it up.
 
 *Service:* {{service_name}}
 *Area:* {{area}}
-*Date:* {{service_date}}, {{service_time}}
-*Est. value:* {{price?}}
+*Date & time:* {{service_date}}, {{service_time}}
+*Estimated value:* {{price?}}
 *Job ID:* {{booking_ref}}
+*Reply within:* {{reply_within}}
 
-Are you available? Reply *YES* to accept or *NO* to pass within {{reply_within}}. Customer details are shared once the job is confirmed to you.`,
-      ml: `നമസ്കാരം {{partner_name}}, പുതിയ {{brand}} ജോലി ലഭ്യമാണ് 🛠️
+Please reply *YES* to accept or *NO* to decline. Customer details will be shared once the job is confirmed to you.`,
+      ml: `*New Job Available* 🛠️
 
-*സേവനം:* {{service_name}}
-*സ്ഥലം:* {{area}}
-*തീയതി:* {{service_date}}, {{service_time}}
-*ഏകദേശ തുക:* {{price?}}
-*ജോബ് ഐഡി:* {{booking_ref}}
+പ്രിയ {{partner_name}},
+താങ്കളുടെ area-യിൽ ഒരു പുതിയ {{brand}} job available ആണ്. ഇത് ഏറ്റെടുക്കാൻ കഴിയുമോ എന്ന് അറിയിക്കുക.
 
-നിങ്ങൾ ലഭ്യമാണോ? {{reply_within}} നുള്ളിൽ സ്വീകരിക്കാൻ *YES*, ഒഴിവാക്കാൻ *NO* എന്ന് മറുപടി നൽകൂ. ജോലി നിങ്ങൾക്ക് സ്ഥിരീകരിച്ചതിന് ശേഷം കസ്റ്റമറുടെ വിവരങ്ങൾ അയക്കും.`,
-      hi: `नमस्ते {{partner_name}}, {{brand}} का नया काम उपलब्ध है 🛠️
+*Service:* {{service_name}}
+*Area:* {{area}}
+*Date & time:* {{service_date}}, {{service_time}}
+*Estimated value:* {{price?}}
+*Job ID:* {{booking_ref}}
+*Reply within:* {{reply_within}}
 
-*सेवा:* {{service_name}}
-*इलाका:* {{area}}
-*तारीख:* {{service_date}}, {{service_time}}
+Accept ചെയ്യാൻ *YES*, decline ചെയ്യാൻ *NO* എന്ന് reply ചെയ്യുക. Job താങ്കൾക്ക് confirm ചെയ്ത ശേഷം customer details അറിയിക്കുന്നതാണ്.`,
+      hi: `*नया काम उपलब्ध* 🛠️
+
+प्रिय {{partner_name}},
+आपके क्षेत्र में {{brand}} का एक नया काम उपलब्ध है। कृपया बताएं कि क्या आप इसे ले सकते हैं।
+
+*सर्विस:* {{service_name}}
+*क्षेत्र:* {{area}}
+*तारीख और समय:* {{service_date}}, {{service_time}}
 *अनुमानित राशि:* {{price?}}
 *जॉब आईडी:* {{booking_ref}}
+*जवाब देने की समय-सीमा:* {{reply_within}}
 
-क्या आप उपलब्ध हैं? {{reply_within}} के अंदर स्वीकार करने के लिए *YES* या छोड़ने के लिए *NO* लिखें। काम आपको कन्फ़र्म होने के बाद ग्राहक की जानकारी भेजी जाएगी।`,
+स्वीकार करने के लिए *YES* या अस्वीकार करने के लिए *NO* लिखें। काम आपको कन्फ़र्म होने के बाद ग्राहक की जानकारी भेजी जाएगी।`,
     },
   }),
   partner('urgent_job_request', {
@@ -967,30 +1553,42 @@ Are you available? Reply *YES* to accept or *NO* to pass within {{reply_within}}
     scope: 'partner_safe',
     inputs: [REPLY_WITHIN(5)],
     body: {
-      en: `🚨 Urgent {{brand}} job — {{partner_name}}, can you take this today?
+      en: `*Urgent Job – Same Day* 🚨
+
+Dear {{partner_name}},
+An urgent {{brand}} job requires a service partner today. Please confirm if you can reach on time.
 
 *Service:* {{service_name}}
 *Area:* {{area}}
-*Needed by:* {{service_time}}, {{service_date}}
+*Required by:* {{service_time}}, {{service_date}}
 *Job ID:* {{booking_ref}}
+*Reply within:* {{reply_within}}
 
-Reply *YES* within {{reply_within}} if you can reach on time.`,
-      ml: `🚨 അടിയന്തര {{brand}} ജോലി — {{partner_name}}, ഇന്ന് ഇത് ഏറ്റെടുക്കാമോ?
+Please reply *YES* if you can take up this job.`,
+      ml: `*Urgent Job – Same Day* 🚨
 
-*സേവനം:* {{service_name}}
-*സ്ഥലം:* {{area}}
-*എത്തേണ്ട സമയം:* {{service_time}}, {{service_date}}
-*ജോബ് ഐഡി:* {{booking_ref}}
+പ്രിയ {{partner_name}},
+ഇന്ന് തന്നെ ഒരു service partner ആവശ്യമുള്ള urgent {{brand}} job ആണിത്. സമയത്ത് എത്താൻ കഴിയുമോ എന്ന് confirm ചെയ്യുക.
 
-സമയത്ത് എത്താൻ കഴിയുമെങ്കിൽ {{reply_within}} നുള്ളിൽ *YES* എന്ന് മറുപടി നൽകൂ.`,
-      hi: `🚨 {{brand}} का अर्जेंट काम — {{partner_name}}, क्या आप आज यह ले सकते हैं?
+*Service:* {{service_name}}
+*Area:* {{area}}
+*Required by:* {{service_time}}, {{service_date}}
+*Job ID:* {{booking_ref}}
+*Reply within:* {{reply_within}}
 
-*सेवा:* {{service_name}}
-*इलाका:* {{area}}
-*पहुँचना है:* {{service_time}}, {{service_date}}
+ഈ job ഏറ്റെടുക്കാൻ കഴിയുമെങ്കിൽ *YES* എന്ന് reply ചെയ്യുക.`,
+      hi: `*अर्जेंट काम – आज ही* 🚨
+
+प्रिय {{partner_name}},
+{{brand}} के एक अर्जेंट काम के लिए आज ही सर्विस पार्टनर की ज़रूरत है। कृपया पुष्टि करें कि क्या आप समय पर पहुँच सकते हैं।
+
+*सर्विस:* {{service_name}}
+*क्षेत्र:* {{area}}
+*पहुँचने का समय:* {{service_time}}, {{service_date}}
 *जॉब आईडी:* {{booking_ref}}
+*जवाब देने की समय-सीमा:* {{reply_within}}
 
-अगर आप समय पर पहुँच सकते हैं तो {{reply_within}} के अंदर *YES* लिखें।`,
+अगर आप यह काम ले सकते हैं, तो *YES* लिखकर जवाब दें।`,
     },
   }),
   partner('job_assigned', {
@@ -1001,39 +1599,51 @@ Reply *YES* within {{reply_within}} if you can reach on time.`,
     requiresPartner: true,
     weight: 15,
     body: {
-      en: `Hi {{partner_name}}, this job is confirmed to you ✅
+      en: `*Job Confirmed* ✅
+
+Dear {{partner_name}},
+The following job has been confirmed to you.
 
 *Job ID:* {{booking_ref}}
 *Service:* {{service_name}}
 *Date & time:* {{service_date}}, {{service_time}}
-*Customer:* {{customer_name}} – {{customer_phone}}
+*Customer:* {{customer_name}}
+*Contact:* {{customer_phone}}
 *Address:* {{address}}
 *Location:* {{maps_link?}}
-*Issue:* {{issue_notes?}}
+*Issue reported:* {{issue_notes?}}
 
-Please call the customer before you leave, carry the required tools and materials, and wear your {{brand}} ID card. Update the job status in the {{brand}} partner app.`,
-      ml: `നമസ്കാരം {{partner_name}}, ഈ ജോലി നിങ്ങൾക്ക് സ്ഥിരീകരിച്ചു ✅
+Please call the customer before leaving, carry the required tools and materials, and wear your {{brand}} ID card. Kindly update the job status in the {{brand}} partner app.`,
+      ml: `*Job Confirmed* ✅
 
-*ജോബ് ഐഡി:* {{booking_ref}}
-*സേവനം:* {{service_name}}
-*തീയതിയും സമയവും:* {{service_date}}, {{service_time}}
-*കസ്റ്റമർ:* {{customer_name}} – {{customer_phone}}
-*വിലാസം:* {{address}}
-*ലൊക്കേഷൻ:* {{maps_link?}}
-*പ്രശ്നം:* {{issue_notes?}}
+പ്രിയ {{partner_name}},
+താഴെ പറയുന്ന job താങ്കൾക്ക് confirm ചെയ്തിരിക്കുന്നു.
 
-പുറപ്പെടുന്നതിന് മുമ്പ് കസ്റ്റമറെ വിളിക്കുക, ആവശ്യമായ ടൂളുകളും സാധനങ്ങളും കരുതുക, {{brand}} ഐഡി കാർഡ് ധരിക്കുക. ജോലിയുടെ സ്റ്റാറ്റസ് {{brand}} പാർട്ണർ ആപ്പിൽ അപ്ഡേറ്റ് ചെയ്യുക.`,
-      hi: `नमस्ते {{partner_name}}, यह काम आपको कन्फ़र्म कर दिया गया है ✅
+*Job ID:* {{booking_ref}}
+*Service:* {{service_name}}
+*Date & time:* {{service_date}}, {{service_time}}
+*Customer:* {{customer_name}}
+*Contact:* {{customer_phone}}
+*Address:* {{address}}
+*Location:* {{maps_link?}}
+*Issue reported:* {{issue_notes?}}
+
+പുറപ്പെടുന്നതിന് മുമ്പ് customer-നെ call ചെയ്യുക, ആവശ്യമായ tools-ഉം materials-ഉം കരുതുക, {{brand}} ID card ധരിക്കുക. Job status {{brand}} Partner App-ൽ update ചെയ്യുക.`,
+      hi: `*काम कन्फ़र्म* ✅
+
+प्रिय {{partner_name}},
+नीचे दिया गया काम आपको कन्फ़र्म कर दिया गया है।
 
 *जॉब आईडी:* {{booking_ref}}
-*सेवा:* {{service_name}}
+*सर्विस:* {{service_name}}
 *तारीख और समय:* {{service_date}}, {{service_time}}
-*ग्राहक:* {{customer_name}} – {{customer_phone}}
+*ग्राहक:* {{customer_name}}
+*संपर्क:* {{customer_phone}}
 *पता:* {{address}}
 *लोकेशन:* {{maps_link?}}
-*समस्या:* {{issue_notes?}}
+*बताई गई समस्या:* {{issue_notes?}}
 
-निकलने से पहले ग्राहक को कॉल करें, ज़रूरी टूल और सामान साथ रखें, और अपना {{brand}} आईडी कार्ड पहनें। काम का स्टेटस {{brand}} पार्टनर ऐप में अपडेट करें।`,
+निकलने से पहले ग्राहक को कॉल करें, ज़रूरी टूल और सामान साथ रखें, और अपना {{brand}} आईडी कार्ड पहनें। कृपया काम का स्टेटस {{brand}} पार्टनर ऐप में अपडेट करें।`,
     },
   }),
   partner('acceptance_reminder', {
@@ -1046,15 +1656,42 @@ Please call the customer before you leave, carry the required tools and material
     weight: -5,
     inputs: [REPLY_WITHIN(30)],
     body: {
-      en: `Hi {{partner_name}}, reminder: please confirm job {{booking_ref}} ({{service_name}}, {{area}}, {{service_date}} {{service_time}}).
+      en: `*Job Confirmation Pending*
 
-If we don't hear from you within {{reply_within}}, we'll reassign it to another partner.`,
-      ml: `നമസ്കാരം {{partner_name}}, ഓർമ്മപ്പെടുത്തൽ: ജോബ് {{booking_ref}} ({{service_name}}, {{area}}, {{service_date}} {{service_time}}) ദയവായി സ്ഥിരീകരിക്കുക.
+Dear {{partner_name}},
+We are awaiting your confirmation for the following job.
 
-{{reply_within}} നുള്ളിൽ മറുപടി ലഭിച്ചില്ലെങ്കിൽ ഇത് മറ്റൊരു പാർട്ണർക്ക് നൽകും.`,
-      hi: `नमस्ते {{partner_name}}, रिमाइंडर: कृपया जॉब {{booking_ref}} ({{service_name}}, {{area}}, {{service_date}} {{service_time}}) कन्फ़र्म करें।
+*Job ID:* {{booking_ref}}
+*Service:* {{service_name}}
+*Area:* {{area}}
+*Date & time:* {{service_date}}, {{service_time}}
+*Confirm within:* {{reply_within}}
 
-अगर {{reply_within}} में आपका जवाब नहीं आया, तो यह काम किसी दूसरे पार्टनर को दे दिया जाएगा।`,
+If we do not hear from you within this time, the job will be reassigned to another partner.`,
+      ml: `*Job Confirmation Pending*
+
+പ്രിയ {{partner_name}},
+താഴെ പറയുന്ന job-ന് താങ്കളുടെ confirmation കാത്തിരിക്കുന്നു.
+
+*Job ID:* {{booking_ref}}
+*Service:* {{service_name}}
+*Area:* {{area}}
+*Date & time:* {{service_date}}, {{service_time}}
+*Confirm within:* {{reply_within}}
+
+ഈ സമയത്തിനുള്ളിൽ reply ലഭിച്ചില്ലെങ്കിൽ job മറ്റൊരു partner-ന് reassign ചെയ്യുന്നതാണ്.`,
+      hi: `*काम की पुष्टि बाकी*
+
+प्रिय {{partner_name}},
+नीचे दिए गए काम के लिए हमें आपकी पुष्टि का इंतज़ार है।
+
+*जॉब आईडी:* {{booking_ref}}
+*सर्विस:* {{service_name}}
+*क्षेत्र:* {{area}}
+*तारीख और समय:* {{service_date}}, {{service_time}}
+*पुष्टि की समय-सीमा:* {{reply_within}}
+
+इस समय में जवाब न मिलने पर यह काम किसी दूसरे पार्टनर को दे दिया जाएगा।`,
     },
   }),
   partner('job_filled', {
@@ -1066,15 +1703,36 @@ If we don't hear from you within {{reply_within}}, we'll reassign it to another 
     scope: 'partner_safe',
     weight: -20,
     body: {
-      en: `Hi {{partner_name}}, thanks for responding to job {{booking_ref}} ({{service_name}}, {{area}}). It has now been assigned to another partner.
+      en: `*Job Update*
 
-We'll send you the next job in your area soon 🙌`,
-      ml: `നമസ്കാരം {{partner_name}}, ജോബ് {{booking_ref}} ({{service_name}}, {{area}}) നോട് പ്രതികരിച്ചതിന് നന്ദി. ഈ ജോലി ഇപ്പോൾ മറ്റൊരു പാർട്ണർക്ക് നൽകി.
+Dear {{partner_name}},
+Thank you for your response. The following job has now been assigned to another partner.
 
-നിങ്ങളുടെ പ്രദേശത്തെ അടുത്ത ജോലി ഉടൻ അയക്കാം 🙌`,
-      hi: `नमस्ते {{partner_name}}, जॉब {{booking_ref}} ({{service_name}}, {{area}}) पर जवाब देने के लिए धन्यवाद। यह काम अब किसी दूसरे पार्टनर को दे दिया गया है।
+*Job ID:* {{booking_ref}}
+*Service:* {{service_name}}
+*Area:* {{area}}
 
-आपके इलाके का अगला काम हम जल्द भेजेंगे 🙌`,
+We will share the next suitable job in your area soon.`,
+      ml: `*Job Update*
+
+പ്രിയ {{partner_name}},
+താങ്കളുടെ response-ന് നന്ദി. താഴെ പറയുന്ന job ഇപ്പോൾ മറ്റൊരു partner-ന് assign ചെയ്തിരിക്കുന്നു.
+
+*Job ID:* {{booking_ref}}
+*Service:* {{service_name}}
+*Area:* {{area}}
+
+താങ്കളുടെ area-യിലെ അടുത്ത suitable job ഉടൻ അറിയിക്കുന്നതാണ്.`,
+      hi: `*काम अपडेट*
+
+प्रिय {{partner_name}},
+आपके जवाब के लिए धन्यवाद। नीचे दिया गया काम अब किसी दूसरे पार्टनर को दे दिया गया है।
+
+*जॉब आईडी:* {{booking_ref}}
+*सर्विस:* {{service_name}}
+*क्षेत्र:* {{area}}
+
+आपके क्षेत्र का अगला उपयुक्त काम हम जल्द भेजेंगे।`,
     },
   }),
   partner('visit_reminder', {
@@ -1085,33 +1743,48 @@ We'll send you the next job in your area soon 🙌`,
     requiresPartner: true,
     timing: 'day_before',
     body: {
-      en: `Hi {{partner_name}}, reminder for your {{brand}} job ⏰
+      en: `*Job Reminder* ⏰
+
+Dear {{partner_name}},
+This is a reminder for your upcoming {{brand}} job.
 
 *Job ID:* {{booking_ref}}
-*Time:* {{service_date}}, {{service_time}}
-*Customer:* {{customer_name}} – {{customer_phone}}
+*Service:* {{service_name}}
+*Date & time:* {{service_date}}, {{service_time}}
+*Customer:* {{customer_name}}
+*Contact:* {{customer_phone}}
 *Address:* {{address}}
 *Location:* {{maps_link?}}
 
-Please call the customer before leaving and reach on time.`,
-      ml: `നമസ്കാരം {{partner_name}}, നിങ്ങളുടെ {{brand}} ജോലിയുടെ ഓർമ്മപ്പെടുത്തൽ ⏰
+Please call the customer before leaving and ensure that you reach on time.`,
+      ml: `*Job Reminder* ⏰
 
-*ജോബ് ഐഡി:* {{booking_ref}}
-*സമയം:* {{service_date}}, {{service_time}}
-*കസ്റ്റമർ:* {{customer_name}} – {{customer_phone}}
-*വിലാസം:* {{address}}
-*ലൊക്കേഷൻ:* {{maps_link?}}
+പ്രിയ {{partner_name}},
+താങ്കളുടെ upcoming {{brand}} job-നെക്കുറിച്ചുള്ള reminder ആണിത്.
 
-പുറപ്പെടുന്നതിന് മുമ്പ് കസ്റ്റമറെ വിളിച്ച് കൃത്യസമയത്ത് എത്തുക.`,
-      hi: `नमस्ते {{partner_name}}, आपके {{brand}} काम का रिमाइंडर ⏰
+*Job ID:* {{booking_ref}}
+*Service:* {{service_name}}
+*Date & time:* {{service_date}}, {{service_time}}
+*Customer:* {{customer_name}}
+*Contact:* {{customer_phone}}
+*Address:* {{address}}
+*Location:* {{maps_link?}}
+
+പുറപ്പെടുന്നതിന് മുമ്പ് customer-നെ call ചെയ്യുകയും കൃത്യസമയത്ത് എത്തുകയും ചെയ്യുക.`,
+      hi: `*काम का रिमाइंडर* ⏰
+
+प्रिय {{partner_name}},
+यह आपके आने वाले {{brand}} काम का रिमाइंडर है।
 
 *जॉब आईडी:* {{booking_ref}}
-*समय:* {{service_date}}, {{service_time}}
-*ग्राहक:* {{customer_name}} – {{customer_phone}}
+*सर्विस:* {{service_name}}
+*तारीख और समय:* {{service_date}}, {{service_time}}
+*ग्राहक:* {{customer_name}}
+*संपर्क:* {{customer_phone}}
 *पता:* {{address}}
 *लोकेशन:* {{maps_link?}}
 
-कृपया निकलने से पहले ग्राहक को कॉल करें और समय पर पहुँचें।`,
+कृपया निकलने से पहले ग्राहक को कॉल करें और समय पर पहुँचना सुनिश्चित करें।`,
     },
   }),
   partner('status_check', {
@@ -1122,15 +1795,36 @@ Please call the customer before leaving and reach on time.`,
     requiresPartner: true,
     timing: 'overdue',
     body: {
-      en: `Hi {{partner_name}}, can you share a quick update on job {{booking_ref}} ({{service_name}} at {{service_time}})?
+      en: `*Status Update Required*
 
-Have you started or reached the customer? Please reply with your status and ETA.`,
-      ml: `നമസ്കാരം {{partner_name}}, ജോബ് {{booking_ref}} ({{service_time}} ന്റെ {{service_name}}) ന്റെ ഒരു അപ്ഡേറ്റ് തരാമോ?
+Dear {{partner_name}},
+Please share a quick update on the following job.
 
-പുറപ്പെട്ടോ, കസ്റ്റമറുടെ അടുത്ത് എത്തിയോ? നിലവിലെ സ്റ്റാറ്റസും എത്തുന്ന സമയവും മറുപടിയായി അയക്കൂ.`,
-      hi: `नमस्ते {{partner_name}}, क्या आप जॉब {{booking_ref}} ({{service_time}} की {{service_name}}) का जल्दी से अपडेट दे सकते हैं?
+*Job ID:* {{booking_ref}}
+*Service:* {{service_name}}
+*Scheduled time:* {{service_time}}
 
-क्या आप निकल चुके हैं या ग्राहक के पास पहुँच गए हैं? कृपया अपना स्टेटस और पहुँचने का समय बताएं।`,
+Have you started for or reached the customer's location? Please reply with your current status and expected arrival time.`,
+      ml: `*Status Update Required*
+
+പ്രിയ {{partner_name}},
+താഴെ പറയുന്ന job-ന്റെ ഒരു quick update അറിയിക്കുക.
+
+*Job ID:* {{booking_ref}}
+*Service:* {{service_name}}
+*Scheduled time:* {{service_time}}
+
+താങ്കൾ പുറപ്പെട്ടോ, അതോ customer location-ൽ എത്തിയോ? Current status-ഉം expected arrival time-ഉം reply ചെയ്യുക.`,
+      hi: `*स्टेटस अपडेट आवश्यक*
+
+प्रिय {{partner_name}},
+कृपया नीचे दिए गए काम का अपडेट दें।
+
+*जॉब आईडी:* {{booking_ref}}
+*सर्विस:* {{service_name}}
+*तय समय:* {{service_time}}
+
+क्या आप निकल चुके हैं या ग्राहक के स्थान पर पहुँच गए हैं? कृपया अपना मौजूदा स्टेटस और पहुँचने का अनुमानित समय बताएं।`,
     },
   }),
   partner('customer_waiting', {
@@ -1142,15 +1836,39 @@ Have you started or reached the customer? Please reply with your status and ETA.
     timing: 'overdue',
     weight: -5,
     body: {
-      en: `Hi {{partner_name}}, the customer {{customer_name}} is waiting for job {{booking_ref}} (scheduled {{service_time}}).
+      en: `*Customer Waiting – Urgent*
 
-Please call them now on {{customer_phone}} and share your ETA with us. If you can't make it, tell us immediately so we can reassign.`,
-      ml: `നമസ്കാരം {{partner_name}}, ജോബ് {{booking_ref}} നായി (നിശ്ചയിച്ച സമയം {{service_time}}) കസ്റ്റമർ {{customer_name}} കാത്തിരിക്കുകയാണ്.
+Dear {{partner_name}},
+The customer is waiting for the following job.
 
-ദയവായി ഇപ്പോൾ തന്നെ {{customer_phone}} ൽ അവരെ വിളിച്ച്, എത്തുന്ന സമയം ഞങ്ങളെയും അറിയിക്കുക. എത്താൻ കഴിയില്ലെങ്കിൽ ഉടൻ അറിയിക്കുക, മറ്റൊരാൾക്ക് നൽകാം.`,
-      hi: `नमस्ते {{partner_name}}, ग्राहक {{customer_name}} जॉब {{booking_ref}} (तय समय {{service_time}}) के लिए इंतज़ार कर रहे हैं।
+*Job ID:* {{booking_ref}}
+*Scheduled time:* {{service_time}}
+*Customer:* {{customer_name}}
+*Contact:* {{customer_phone}}
 
-कृपया अभी {{customer_phone}} पर उन्हें कॉल करें और हमें भी पहुँचने का समय बताएं। अगर आप नहीं आ सकते, तो तुरंत बताएं ताकि हम किसी और को भेज सकें।`,
+Please call the customer immediately and share your expected arrival time with us. If you are unable to attend, inform us right away so that we can reassign the job.`,
+      ml: `*Customer Waiting – Urgent*
+
+പ്രിയ {{partner_name}},
+താഴെ പറയുന്ന job-നായി customer കാത്തിരിക്കുകയാണ്.
+
+*Job ID:* {{booking_ref}}
+*Scheduled time:* {{service_time}}
+*Customer:* {{customer_name}}
+*Contact:* {{customer_phone}}
+
+ഉടൻ തന്നെ customer-നെ call ചെയ്ത്, expected arrival time ഞങ്ങളെയും അറിയിക്കുക. എത്താൻ കഴിയില്ലെങ്കിൽ ഉടൻ അറിയിക്കുക; job മറ്റൊരു partner-ന് reassign ചെയ്യാം.`,
+      hi: `*ग्राहक इंतज़ार कर रहे हैं – अर्जेंट*
+
+प्रिय {{partner_name}},
+नीचे दिए गए काम के लिए ग्राहक इंतज़ार कर रहे हैं।
+
+*जॉब आईडी:* {{booking_ref}}
+*तय समय:* {{service_time}}
+*ग्राहक:* {{customer_name}}
+*संपर्क:* {{customer_phone}}
+
+कृपया तुरंत ग्राहक को कॉल करें और हमें भी पहुँचने का अनुमानित समय बताएं। अगर आप नहीं आ सकते, तो तुरंत सूचित करें ताकि हम काम किसी और को दे सकें।`,
     },
   }),
   partner('job_rescheduled', {
@@ -1161,27 +1879,42 @@ Please call them now on {{customer_phone}} and share your ETA with us. If you ca
     requiresPartner: true,
     weight: 10,
     body: {
-      en: `Hi {{partner_name}}, job {{booking_ref}} ({{service_name}}) has been rescheduled 📅
+      en: `*Job Rescheduled* 📅
 
+Dear {{partner_name}},
+The following job has been rescheduled.
+
+*Job ID:* {{booking_ref}}
+*Service:* {{service_name}}
 *New date:* {{service_date}}
 *New time:* {{service_time}}
 *Address:* {{address}}
 
-Please reply *OK* to confirm you can attend.`,
-      ml: `നമസ്കാരം {{partner_name}}, ജോബ് {{booking_ref}} ({{service_name}}) പുതിയ സമയത്തേക്ക് മാറ്റി 📅
+Please reply *OK* to confirm your availability.`,
+      ml: `*Job Rescheduled* 📅
 
-*പുതിയ തീയതി:* {{service_date}}
-*പുതിയ സമയം:* {{service_time}}
-*വിലാസം:* {{address}}
+പ്രിയ {{partner_name}},
+താഴെ പറയുന്ന job reschedule ചെയ്തിരിക്കുന്നു.
 
-എത്താൻ കഴിയുമെന്ന് സ്ഥിരീകരിക്കാൻ *OK* എന്ന് മറുപടി നൽകൂ.`,
-      hi: `नमस्ते {{partner_name}}, जॉब {{booking_ref}} ({{service_name}}) का समय बदल दिया गया है 📅
+*Job ID:* {{booking_ref}}
+*Service:* {{service_name}}
+*New date:* {{service_date}}
+*New time:* {{service_time}}
+*Address:* {{address}}
 
+Availability confirm ചെയ്യാൻ *OK* എന്ന് reply ചെയ്യുക.`,
+      hi: `*काम का समय बदला गया* 📅
+
+प्रिय {{partner_name}},
+नीचे दिए गए काम का समय बदल दिया गया है।
+
+*जॉब आईडी:* {{booking_ref}}
+*सर्विस:* {{service_name}}
 *नई तारीख:* {{service_date}}
 *नया समय:* {{service_time}}
 *पता:* {{address}}
 
-आप आ सकते हैं, यह कन्फ़र्म करने के लिए *OK* लिखें।`,
+अपनी उपलब्धता कन्फ़र्म करने के लिए *OK* लिखकर जवाब दें।`,
     },
   }),
   partner('job_cancelled', {
@@ -1191,17 +1924,35 @@ Please reply *OK* to confirm you can attend.`,
     statuses: ['cancelled'],
     requiresPartner: true,
     weight: 10,
-    inputs: [optional('reason', 'Reason (optional)', 'customer cancelled')],
+    inputs: [optional('reason', 'Reason (optional)', 'Customer cancelled')],
     body: {
-      en: `Hi {{partner_name}}, job {{booking_ref}} ({{service_name}} on {{service_date}}, {{service_time}}) has been *cancelled*. Please do not visit the customer.
+      en: `*Job Cancelled*
 
-Reason: {{reason?}}`,
-      ml: `നമസ്കാരം {{partner_name}}, ജോബ് {{booking_ref}} ({{service_date}}, {{service_time}} ലെ {{service_name}}) *റദ്ദാക്കി*. ദയവായി കസ്റ്റമറുടെ അടുത്തേക്ക് പോകരുത്.
+Dear {{partner_name}},
+Please note that the following job has been *cancelled*. Kindly do not visit the customer.
 
-കാരണം: {{reason?}}`,
-      hi: `नमस्ते {{partner_name}}, जॉब {{booking_ref}} ({{service_date}}, {{service_time}} की {{service_name}}) *कैंसल* हो गई है। कृपया ग्राहक के पास न जाएं।
+*Job ID:* {{booking_ref}}
+*Service:* {{service_name}}
+*Date & time:* {{service_date}}, {{service_time}}
+*Reason:* {{reason?}}`,
+      ml: `*Job Cancelled*
 
-कारण: {{reason?}}`,
+പ്രിയ {{partner_name}},
+താഴെ പറയുന്ന job *cancel* ചെയ്തിരിക്കുന്നു. ദയവായി customer location-ലേക്ക് പോകരുത്.
+
+*Job ID:* {{booking_ref}}
+*Service:* {{service_name}}
+*Date & time:* {{service_date}}, {{service_time}}
+*Reason:* {{reason?}}`,
+      hi: `*काम कैंसल*
+
+प्रिय {{partner_name}},
+कृपया ध्यान दें कि नीचे दिया गया काम *कैंसल* कर दिया गया है। कृपया ग्राहक के पास न जाएं।
+
+*जॉब आईडी:* {{booking_ref}}
+*सर्विस:* {{service_name}}
+*तारीख और समय:* {{service_date}}, {{service_time}}
+*कारण:* {{reason?}}`,
     },
   }),
   partner('job_reassigned_away', {
@@ -1213,15 +1964,36 @@ Reason: {{reason?}}`,
     scope: 'partner_safe',
     weight: -20,
     body: {
-      en: `Hi {{partner_name}}, job {{booking_ref}} ({{service_name}} on {{service_date}}) has been moved to another partner. No visit is needed from your side.
+      en: `*Job Reassigned*
 
-Thanks for your support — more jobs coming your way.`,
-      ml: `നമസ്കാരം {{partner_name}}, ജോബ് {{booking_ref}} ({{service_date}} ലെ {{service_name}}) മറ്റൊരു പാർട്ണർക്ക് മാറ്റി. നിങ്ങൾ സന്ദർശിക്കേണ്ടതില്ല.
+Dear {{partner_name}},
+Please note that the following job has been reassigned to another partner. No visit is required from your side.
 
-പിന്തുണയ്ക്ക് നന്ദി — കൂടുതൽ ജോലികൾ ഉടൻ ലഭിക്കും.`,
-      hi: `नमस्ते {{partner_name}}, जॉब {{booking_ref}} ({{service_date}} की {{service_name}}) किसी दूसरे पार्टनर को दे दी गई है। आपको विज़िट करने की ज़रूरत नहीं है।
+*Job ID:* {{booking_ref}}
+*Service:* {{service_name}}
+*Date:* {{service_date}}
 
-सहयोग के लिए धन्यवाद — आपके लिए और काम जल्द आएंगे।`,
+Thank you for your support. We will share new jobs with you soon.`,
+      ml: `*Job Reassigned*
+
+പ്രിയ {{partner_name}},
+താഴെ പറയുന്ന job മറ്റൊരു partner-ന് reassign ചെയ്തിരിക്കുന്നു. താങ്കൾ visit ചെയ്യേണ്ടതില്ല.
+
+*Job ID:* {{booking_ref}}
+*Service:* {{service_name}}
+*Date:* {{service_date}}
+
+Support-ന് നന്ദി. പുതിയ jobs ഉടൻ അറിയിക്കുന്നതാണ്.`,
+      hi: `*काम दूसरे पार्टनर को दिया गया*
+
+प्रिय {{partner_name}},
+कृपया ध्यान दें कि नीचे दिया गया काम दूसरे पार्टनर को दे दिया गया है। आपको विज़िट करने की ज़रूरत नहीं है।
+
+*जॉब आईडी:* {{booking_ref}}
+*सर्विस:* {{service_name}}
+*तारीख:* {{service_date}}
+
+सहयोग के लिए धन्यवाद। नए काम हम जल्द भेजेंगे।`,
     },
   }),
   partner('details_updated', {
@@ -1231,29 +2003,41 @@ Thanks for your support — more jobs coming your way.`,
     statuses: ACTIVE,
     requiresPartner: true,
     weight: -20,
-    inputs: [input('update_details', 'What changed?', 'Customer moved the visit to their office: 2nd floor, Infopark Phase 1', { type: 'textarea' })],
+    inputs: [input('update_details', 'What changed?', 'The customer has moved the visit to their office: 2nd floor, Infopark Phase 1', { type: 'textarea' })],
     body: {
-      en: `Hi {{partner_name}}, update for job {{booking_ref}}:
+      en: `*Job Details Updated*
 
-{{update_details}}
+Dear {{partner_name}},
+Please note the following update to your job.
 
+*Job ID:* {{booking_ref}}
+*Update:* {{update_details}}
 *Address:* {{address}}
 *Location:* {{maps_link?}}
-*Customer:* {{customer_name}} – {{customer_phone}}`,
-      ml: `നമസ്കാരം {{partner_name}}, ജോബ് {{booking_ref}} നുള്ള അപ്ഡേറ്റ്:
+*Customer:* {{customer_name}}
+*Contact:* {{customer_phone}}`,
+      ml: `*Job Details Updated*
 
-{{update_details}}
+പ്രിയ {{partner_name}},
+താങ്കളുടെ job-ൽ താഴെ പറയുന്ന update ശ്രദ്ധിക്കുക.
 
-*വിലാസം:* {{address}}
-*ലൊക്കേഷൻ:* {{maps_link?}}
-*കസ്റ്റമർ:* {{customer_name}} – {{customer_phone}}`,
-      hi: `नमस्ते {{partner_name}}, जॉब {{booking_ref}} के लिए अपडेट:
+*Job ID:* {{booking_ref}}
+*Update:* {{update_details}}
+*Address:* {{address}}
+*Location:* {{maps_link?}}
+*Customer:* {{customer_name}}
+*Contact:* {{customer_phone}}`,
+      hi: `*काम की जानकारी अपडेट*
 
-{{update_details}}
+प्रिय {{partner_name}},
+कृपया अपने काम में हुए इस बदलाव पर ध्यान दें।
 
+*जॉब आईडी:* {{booking_ref}}
+*बदलाव:* {{update_details}}
 *पता:* {{address}}
 *लोकेशन:* {{maps_link?}}
-*ग्राहक:* {{customer_name}} – {{customer_phone}}`,
+*ग्राहक:* {{customer_name}}
+*संपर्क:* {{customer_phone}}`,
     },
   }),
   partner('quotation_needed', {
@@ -1265,30 +2049,51 @@ Thanks for your support — more jobs coming your way.`,
     quotationStatuses: ['none'],
     requiresPartner: true,
     body: {
-      en: `Hi {{partner_name}}, job {{booking_ref}} ({{service_name}}) is on *quotation basis*. After inspection, please send us before starting any work:
+      en: `*Quotation Required Before Work*
 
-• Work needed, item by item
+Dear {{partner_name}},
+The following job is on a *quotation basis*.
+
+*Job ID:* {{booking_ref}}
+*Service:* {{service_name}}
+
+After the inspection, please send us the following before starting any work:
+• Work required, item by item
 • Spare parts / materials with cost
-• Labour charge
+• Labour charges
 • Photos or measurements of the work area
 
-We'll share the quotation with the customer and confirm once they approve. Please don't start work or quote prices directly to the customer.`,
-      ml: `നമസ്കാരം {{partner_name}}, ജോബ് {{booking_ref}} ({{service_name}}) *ക്വട്ടേഷൻ അടിസ്ഥാനത്തിലാണ്*. പരിശോധനയ്ക്ക് ശേഷം, ജോലി തുടങ്ങുന്നതിന് മുമ്പ് ഇവ അയക്കുക:
+We will share the quotation with the customer and confirm once it is approved. Please do not begin work or quote prices directly to the customer.`,
+      ml: `*Quotation Required Before Work*
 
-• ചെയ്യേണ്ട ജോലികൾ, ഓരോന്നായി
-• സ്പെയർ പാർട്സ് / സാധനങ്ങളും അവയുടെ വിലയും
-• ലേബർ ചാർജ്
-• ജോലി ചെയ്യേണ്ട ഭാഗത്തിന്റെ ഫോട്ടോകൾ അല്ലെങ്കിൽ അളവുകൾ
+പ്രിയ {{partner_name}},
+താഴെ പറയുന്ന job *quotation basis*-ൽ ആണ്.
 
-ഞങ്ങൾ കസ്റ്റമർക്ക് ക്വട്ടേഷൻ അയച്ച്, അവർ അംഗീകരിച്ചാൽ നിങ്ങളെ അറിയിക്കും. ദയവായി ജോലി തുടങ്ങുകയോ കസ്റ്റമറോട് നേരിട്ട് വില പറയുകയോ ചെയ്യരുത്.`,
-      hi: `नमस्ते {{partner_name}}, जॉब {{booking_ref}} ({{service_name}}) *कोटेशन के आधार पर* है। जाँच के बाद, कोई भी काम शुरू करने से पहले हमें यह भेजें:
+*Job ID:* {{booking_ref}}
+*Service:* {{service_name}}
 
+Inspection-ന് ശേഷം, ഏതെങ്കിലും work ആരംഭിക്കുന്നതിന് മുമ്പ് താഴെ പറയുന്നവ അയച്ചുതരിക:
+• ചെയ്യേണ്ട work, item by item
+• Spare parts / materials-ഉം അവയുടെ cost-ഉം
+• Labour charges
+• Work area-യുടെ photos അല്ലെങ്കിൽ measurements
+
+ഞങ്ങൾ customer-ന് quotation അയച്ച്, approval ലഭിച്ചാലുടൻ അറിയിക്കുന്നതാണ്. ദയവായി work ആരംഭിക്കുകയോ customer-നോട് നേരിട്ട് rate പറയുകയോ ചെയ്യരുത്.`,
+      hi: `*काम से पहले कोटेशन आवश्यक*
+
+प्रिय {{partner_name}},
+नीचे दिया गया काम *कोटेशन के आधार पर* है।
+
+*जॉब आईडी:* {{booking_ref}}
+*सर्विस:* {{service_name}}
+
+इंस्पेक्शन के बाद, कोई भी काम शुरू करने से पहले हमें यह जानकारी भेजें:
 • किए जाने वाले काम, एक-एक करके
 • स्पेयर पार्ट्स / सामान और उनकी कीमत
 • लेबर चार्ज
 • काम की जगह की फ़ोटो या माप
 
-हम ग्राहक को कोटेशन भेजेंगे और मंज़ूरी मिलने पर आपको बताएंगे। कृपया काम शुरू न करें और ग्राहक को सीधे कीमत न बताएं।`,
+हम ग्राहक को कोटेशन भेजेंगे और मंज़ूरी मिलते ही आपको बताएंगे। कृपया काम शुरू न करें और ग्राहक को सीधे कीमत न बताएं।`,
     },
   }),
   partner('quotation_approved', {
@@ -1301,27 +2106,45 @@ We'll share the quotation with the customer and confirm once they approve. Pleas
     weight: 10,
     inputs: [optional('work_schedule', 'Work schedule', 'Mon 2 Dec, 10:00 am – 4:00 pm')],
     body: {
-      en: `Hi {{partner_name}}, the customer has approved the quotation for job {{booking_ref}} ✅
+      en: `*Quotation Approved – Please Proceed* ✅
+
+Dear {{partner_name}},
+The customer has approved the quotation for the following job. You may proceed with the work.
+
+*Job ID:* {{booking_ref}}
 
 {{quotation_items}}
-*Approved total:* {{quotation_total}}
+
+*Approved amount:* {{quotation_total}}
 *Work schedule:* {{work_schedule?}}
 
-Please go ahead. Anything outside this quotation needs fresh approval through {{brand}} before you do it.`,
-      ml: `നമസ്കാരം {{partner_name}}, ജോബ് {{booking_ref}} ന്റെ ക്വട്ടേഷൻ കസ്റ്റമർ അംഗീകരിച്ചു ✅
+Any work outside this quotation requires fresh approval through {{brand}} before it is carried out.`,
+      ml: `*Quotation Approved – Please Proceed* ✅
+
+പ്രിയ {{partner_name}},
+താഴെ പറയുന്ന job-ന്റെ quotation customer approve ചെയ്തിരിക്കുന്നു. Work തുടരാവുന്നതാണ്.
+
+*Job ID:* {{booking_ref}}
 
 {{quotation_items}}
-*അംഗീകരിച്ച ആകെ തുക:* {{quotation_total}}
-*ജോലി സമയം:* {{work_schedule?}}
 
-ജോലിയുമായി മുന്നോട്ട് പോകാം. ഈ ക്വട്ടേഷന് പുറത്തുള്ള ഏത് ജോലിക്കും ചെയ്യുന്നതിന് മുമ്പ് {{brand}} വഴി പുതിയ അനുമതി വേണം.`,
-      hi: `नमस्ते {{partner_name}}, ग्राहक ने जॉब {{booking_ref}} का कोटेशन मंज़ूर कर दिया है ✅
+*Approved amount:* {{quotation_total}}
+*Work schedule:* {{work_schedule?}}
+
+ഈ quotation-ന് പുറത്തുള്ള ഏത് work-നും, ചെയ്യുന്നതിന് മുമ്പ് {{brand}} വഴി fresh approval വാങ്ങേണ്ടതാണ്.`,
+      hi: `*कोटेशन मंज़ूर – काम शुरू करें* ✅
+
+प्रिय {{partner_name}},
+ग्राहक ने नीचे दिए गए काम का कोटेशन मंज़ूर कर दिया है। आप काम शुरू कर सकते हैं।
+
+*जॉब आईडी:* {{booking_ref}}
 
 {{quotation_items}}
-*मंज़ूर कुल राशि:* {{quotation_total}}
+
+*मंज़ूर राशि:* {{quotation_total}}
 *काम का समय:* {{work_schedule?}}
 
-काम शुरू करें। इस कोटेशन के बाहर के किसी भी काम के लिए पहले {{brand}} के ज़रिए नई मंज़ूरी लेनी होगी।`,
+इस कोटेशन के बाहर के किसी भी काम के लिए, करने से पहले {{brand}} के ज़रिए नई मंज़ूरी लेना ज़रूरी है।`,
     },
   }),
   partner('quotation_declined', {
@@ -1333,15 +2156,33 @@ Please go ahead. Anything outside this quotation needs fresh approval through {{
     requiresPartner: true,
     weight: 10,
     body: {
-      en: `Hi {{partner_name}}, the customer has declined the quotation for job {{booking_ref}}. Please do not proceed with the work.
+      en: `*Quotation Declined – Do Not Proceed*
 
-Collect only the visit charge of {{visit_charge}} and close the job in the app.`,
-      ml: `നമസ്കാരം {{partner_name}}, ജോബ് {{booking_ref}} ന്റെ ക്വട്ടേഷൻ കസ്റ്റമർ നിരസിച്ചു. ദയവായി ജോലിയുമായി മുന്നോട്ട് പോകരുത്.
+Dear {{partner_name}},
+The customer has declined the quotation for the following job. Please do not proceed with the work.
 
-{{visit_charge}} വിസിറ്റ് ചാർജ് മാത്രം വാങ്ങി ആപ്പിൽ ജോലി ക്ലോസ് ചെയ്യുക.`,
-      hi: `नमस्ते {{partner_name}}, ग्राहक ने जॉब {{booking_ref}} का कोटेशन मना कर दिया है। कृपया काम आगे न बढ़ाएं।
+*Job ID:* {{booking_ref}}
+*Visit charge to collect:* {{visit_charge}}
 
-सिर्फ़ {{visit_charge}} का विज़िट चार्ज लें और ऐप में जॉब बंद करें।`,
+Kindly collect only the visit charge and close the job in the app.`,
+      ml: `*Quotation Declined – Do Not Proceed*
+
+പ്രിയ {{partner_name}},
+താഴെ പറയുന്ന job-ന്റെ quotation customer decline ചെയ്തിരിക്കുന്നു. ദയവായി work തുടരരുത്.
+
+*Job ID:* {{booking_ref}}
+*Visit charge to collect:* {{visit_charge}}
+
+Visit charge മാത്രം collect ചെയ്ത് app-ൽ job close ചെയ്യുക.`,
+      hi: `*कोटेशन अस्वीकार – काम न करें*
+
+प्रिय {{partner_name}},
+ग्राहक ने नीचे दिए गए काम का कोटेशन अस्वीकार कर दिया है। कृपया काम आगे न बढ़ाएं।
+
+*जॉब आईडी:* {{booking_ref}}
+*लिया जाने वाला विज़िट चार्ज:* {{visit_charge}}
+
+केवल विज़िट चार्ज लें और ऐप में जॉब बंद करें।`,
     },
   }),
   partner('completion_checklist', {
@@ -1351,27 +2192,42 @@ Collect only the visit charge of {{visit_charge}} and close the job in the app.`
     statuses: ['in_progress', 'completed'],
     requiresPartner: true,
     body: {
-      en: `Hi {{partner_name}}, before closing job {{booking_ref}}, please share:
+      en: `*Job Closure Checklist*
 
-📸 Before & after photos
+Dear {{partner_name}},
+Before closing the following job, please share:
+
+*Job ID:* {{booking_ref}}
+
+📸 Before and after photos of the work
 ✍️ Job card signed by the customer
-💳 Payment mode used (UPI / online / cash) and amount
+💳 Payment mode (UPI / online / cash) and amount collected
 
-Thank you for completing the job!`,
-      ml: `നമസ്കാരം {{partner_name}}, ജോബ് {{booking_ref}} ക്ലോസ് ചെയ്യുന്നതിന് മുമ്പ് ഇവ അയക്കുക:
+Thank you for completing the job.`,
+      ml: `*Job Closure Checklist*
 
-📸 ജോലിക്ക് മുമ്പും ശേഷവുമുള്ള ഫോട്ടോകൾ
-✍️ കസ്റ്റമർ ഒപ്പിട്ട ജോബ് കാർഡ്
-💳 പണം അടച്ച രീതിയും (UPI / ഓൺലൈൻ / ക്യാഷ്) തുകയും
+പ്രിയ {{partner_name}},
+താഴെ പറയുന്ന job close ചെയ്യുന്നതിന് മുമ്പ് ഇവ അയച്ചുതരിക:
 
-ജോലി പൂർത്തിയാക്കിയതിന് നന്ദി!`,
-      hi: `नमस्ते {{partner_name}}, जॉब {{booking_ref}} बंद करने से पहले कृपया यह भेजें:
+*Job ID:* {{booking_ref}}
+
+📸 Work-ന് മുമ്പും ശേഷവുമുള്ള photos
+✍️ Customer sign ചെയ്ത job card
+💳 Payment mode (UPI / Online / Cash), collect ചെയ്ത amount
+
+Job പൂർത്തിയാക്കിയതിന് നന്ദി.`,
+      hi: `*जॉब बंद करने से पहले*
+
+प्रिय {{partner_name}},
+नीचे दिया गया काम बंद करने से पहले कृपया यह भेजें:
+
+*जॉब आईडी:* {{booking_ref}}
 
 📸 काम से पहले और बाद की फ़ोटो
 ✍️ ग्राहक के हस्ताक्षर वाला जॉब कार्ड
-💳 भुगतान का तरीका (UPI / ऑनलाइन / कैश) और राशि
+💳 भुगतान का तरीका (UPI / ऑनलाइन / कैश) और प्राप्त राशि
 
-काम पूरा करने के लिए धन्यवाद!`,
+काम पूरा करने के लिए धन्यवाद।`,
     },
   }),
   partner('paid_online', {
@@ -1383,9 +2239,33 @@ Thank you for completing the job!`,
     weight: -5,
     inputs: [input('amount_paid', 'Amount paid online', '₹1,499', { prefill: 'quotation_total', prefillFallback: 'price' })],
     body: {
-      en: `Hi {{partner_name}}, the customer has paid {{amount_paid}} online for job {{booking_ref}}. Please *do not collect any cash* for this job.`,
-      ml: `നമസ്കാരം {{partner_name}}, ജോബ് {{booking_ref}} നായി കസ്റ്റമർ {{amount_paid}} ഓൺലൈനായി അടച്ചു. ഈ ജോലിക്ക് *ക്യാഷ് ഒന്നും വാങ്ങരുത്*.`,
-      hi: `नमस्ते {{partner_name}}, ग्राहक ने जॉब {{booking_ref}} के लिए {{amount_paid}} ऑनलाइन भुगतान कर दिया है। कृपया इस काम के लिए *कोई कैश न लें*।`,
+      en: `*Payment Received Online*
+
+Dear {{partner_name}},
+The customer has paid online for the following job.
+
+*Job ID:* {{booking_ref}}
+*Amount paid:* {{amount_paid}}
+
+Please *do not collect any cash* for this job.`,
+      ml: `*Payment Received Online*
+
+പ്രിയ {{partner_name}},
+താഴെ പറയുന്ന job-ന്റെ payment customer online ആയി ചെയ്തിരിക്കുന്നു.
+
+*Job ID:* {{booking_ref}}
+*Amount paid:* {{amount_paid}}
+
+ഈ job-ന് *cash ഒന്നും collect ചെയ്യരുത്*.`,
+      hi: `*ऑनलाइन भुगतान प्राप्त*
+
+प्रिय {{partner_name}},
+ग्राहक ने नीचे दिए गए काम का भुगतान ऑनलाइन कर दिया है।
+
+*जॉब आईडी:* {{booking_ref}}
+*भुगतान की गई राशि:* {{amount_paid}}
+
+कृपया इस काम के लिए *कोई कैश न लें*।`,
     },
   }),
   partner('complaint_alert', {
@@ -1397,21 +2277,39 @@ Thank you for completing the job!`,
     weight: -10,
     inputs: [input('complaint_details', 'Complaint', 'The tap is leaking again after yesterday’s repair', { type: 'textarea' })],
     body: {
-      en: `Hi {{partner_name}}, the customer has raised an issue on job {{booking_ref}} ({{service_name}}, {{service_date}}):
+      en: `*Customer Complaint – Action Required*
 
-"{{complaint_details}}"
+Dear {{partner_name}},
+The customer has raised a complaint regarding the following job.
 
-Please call {{brand}} Operations on {{support_phone}} within 2 hours with your update.`,
-      ml: `നമസ്കാരം {{partner_name}}, ജോബ് {{booking_ref}} ({{service_name}}, {{service_date}}) സംബന്ധിച്ച് കസ്റ്റമർ ഒരു പരാതി ഉന്നയിച്ചു:
+*Job ID:* {{booking_ref}}
+*Service:* {{service_name}}
+*Service date:* {{service_date}}
+*Complaint:* {{complaint_details}}
 
-"{{complaint_details}}"
+Please call {{brand}} Operations on {{support_phone}} within 2 hours with your response.`,
+      ml: `*Customer Complaint – Action Required*
 
-നിങ്ങളുടെ വിശദീകരണവുമായി 2 മണിക്കൂറിനുള്ളിൽ {{support_phone}} ൽ {{brand}} ഓപ്പറേഷൻസിനെ വിളിക്കുക.`,
-      hi: `नमस्ते {{partner_name}}, ग्राहक ने जॉब {{booking_ref}} ({{service_name}}, {{service_date}}) पर एक शिकायत की है:
+പ്രിയ {{partner_name}},
+താഴെ പറയുന്ന job-നെക്കുറിച്ച് customer ഒരു complaint ഉന്നയിച്ചിരിക്കുന്നു.
 
-"{{complaint_details}}"
+*Job ID:* {{booking_ref}}
+*Service:* {{service_name}}
+*Service date:* {{service_date}}
+*Complaint:* {{complaint_details}}
 
-कृपया 2 घंटे के अंदर अपनी बात के साथ {{support_phone}} पर {{brand}} ऑपरेशंस को कॉल करें।`,
+2 മണിക്കൂറിനുള്ളിൽ താങ്കളുടെ response-ഉമായി {{brand}} Operations-നെ {{support_phone}} എന്ന number-ൽ ബന്ധപ്പെടുക.`,
+      hi: `*ग्राहक शिकायत – कार्रवाई आवश्यक*
+
+प्रिय {{partner_name}},
+ग्राहक ने नीचे दिए गए काम के बारे में शिकायत दर्ज की है।
+
+*जॉब आईडी:* {{booking_ref}}
+*सर्विस:* {{service_name}}
+*सर्विस की तारीख:* {{service_date}}
+*शिकायत:* {{complaint_details}}
+
+कृपया 2 घंटे के भीतर अपने जवाब के साथ {{support_phone}} पर {{brand}} ऑपरेशंस से संपर्क करें।`,
     },
   }),
   partner('warranty_revisit', {
@@ -1423,27 +2321,45 @@ Please call {{brand}} Operations on {{support_phone}} within 2 hours with your u
     weight: -15,
     inputs: [input('revisit_date', 'Revisit date', 'Thu, 5 Dec'), input('revisit_time', 'Revisit time', '10:00 am')],
     body: {
-      en: `Hi {{partner_name}}, a warranty revisit is needed for job {{booking_ref}} ({{service_name}}).
+      en: `*Warranty Revisit Required* 🔧
 
-*Customer:* {{customer_name}} – {{customer_phone}}
+Dear {{partner_name}},
+A warranty revisit is required for the following job.
+
+*Job ID:* {{booking_ref}}
+*Service:* {{service_name}}
+*Customer:* {{customer_name}}
+*Contact:* {{customer_phone}}
 *Address:* {{address}}
 *Revisit:* {{revisit_date}}, {{revisit_time}}
 
-As per the partner terms, warranty work on the original issue is free for the customer. Please confirm with *OK*.`,
-      ml: `നമസ്കാരം {{partner_name}}, ജോബ് {{booking_ref}} ({{service_name}}) നായി ഒരു വാറന്റി റീവിസിറ്റ് ആവശ്യമാണ്.
+As per the partner terms, warranty work on the original issue is free of charge for the customer. Please reply *OK* to confirm.`,
+      ml: `*Warranty Revisit Required* 🔧
 
-*കസ്റ്റമർ:* {{customer_name}} – {{customer_phone}}
-*വിലാസം:* {{address}}
-*റീവിസിറ്റ്:* {{revisit_date}}, {{revisit_time}}
+പ്രിയ {{partner_name}},
+താഴെ പറയുന്ന job-ന് ഒരു warranty revisit ആവശ്യമാണ്.
 
-പാർട്ണർ നിബന്ധനകൾ പ്രകാരം, ആദ്യ പ്രശ്നത്തിനുള്ള വാറന്റി ജോലി കസ്റ്റമർക്ക് സൗജന്യമാണ്. *OK* എന്ന് മറുപടി നൽകി സ്ഥിരീകരിക്കുക.`,
-      hi: `नमस्ते {{partner_name}}, जॉब {{booking_ref}} ({{service_name}}) के लिए वारंटी विज़िट ज़रूरी है।
+*Job ID:* {{booking_ref}}
+*Service:* {{service_name}}
+*Customer:* {{customer_name}}
+*Contact:* {{customer_phone}}
+*Address:* {{address}}
+*Revisit:* {{revisit_date}}, {{revisit_time}}
 
-*ग्राहक:* {{customer_name}} – {{customer_phone}}
+Partner terms പ്രകാരം, original issue-നുള്ള warranty work customer-ന് free ആണ്. Confirm ചെയ്യാൻ *OK* എന്ന് reply ചെയ്യുക.`,
+      hi: `*वारंटी विज़िट आवश्यक* 🔧
+
+प्रिय {{partner_name}},
+नीचे दिए गए काम के लिए वारंटी विज़िट ज़रूरी है।
+
+*जॉब आईडी:* {{booking_ref}}
+*सर्विस:* {{service_name}}
+*ग्राहक:* {{customer_name}}
+*संपर्क:* {{customer_phone}}
 *पता:* {{address}}
 *विज़िट:* {{revisit_date}}, {{revisit_time}}
 
-पार्टनर शर्तों के अनुसार, मूल समस्या पर वारंटी का काम ग्राहक के लिए मुफ़्त है। कृपया *OK* लिखकर कन्फ़र्म करें।`,
+पार्टनर शर्तों के अनुसार, मूल समस्या पर वारंटी का काम ग्राहक के लिए मुफ़्त है। कन्फ़र्म करने के लिए *OK* लिखकर जवाब दें।`,
     },
   }),
 ];

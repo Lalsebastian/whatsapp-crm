@@ -37,11 +37,11 @@ export const STAGES = [
  * accepted the job, so they must not carry customer contact or address).
  */
 export const AUTO_VARIABLES = [
-  { key: 'customer_name', label: 'Customer name', source: "Customer's name (customers.name); a friendly stand-in when unknown: 'there' / സുഹൃത്തേ / जी in customer messages, 'Customer' in partner messages", sample: 'Anu', partnerSafe: false },
+  { key: 'customer_name', label: 'Customer name', source: "Customer's name (customers.name); when unknown: 'Customer' / ഉപഭോക്താവേ / ग्राहक after the greeting in customer messages, 'Customer' / Customer / ग्राहक in partner messages", sample: 'Anu', partnerSafe: false },
   { key: 'customer_phone', label: 'Customer phone', source: "Customer's WhatsApp number in international format (customers.phone)", sample: '+919847012345', partnerSafe: false },
   { key: 'booking_ref', label: 'Booking ID', source: 'Order reference (bookings.reference)', sample: 'BK-AC1001', partnerSafe: true },
   { key: 'service_name', label: 'Service', source: 'Service name (services.name)', sample: 'AC Service & Repair', partnerSafe: true },
-  { key: 'service_date', label: 'Visit date', source: "Visit date (bookings.scheduled_date) as weekday, day and month in the message language, e.g. 'Sat, 30 Nov'", sample: 'Sat, 30 Nov', partnerSafe: true },
+  { key: 'service_date', label: 'Visit date', source: "Visit date (bookings.scheduled_date) as weekday, day and month, e.g. 'Sat, 30 Nov' (English format in English and Malayalam messages, Hindi names in Hindi)", sample: 'Sat, 30 Nov', partnerSafe: true },
   { key: 'service_time', label: 'Visit time', source: "Visit time (bookings.scheduled_time) in 12-hour format, e.g. '11:00 am'", sample: '11:00 am', partnerSafe: true },
   { key: 'address', label: 'Full address', source: 'Service address: label, address line, area, city, state and PIN code (properties)', sample: 'Flat 4B, Olive Courtyard, Kakkanad, Kochi 682030', partnerSafe: false },
   { key: 'area', label: 'Area', source: 'Area of the service address, or the city when no area is known (properties.area / properties.city)', sample: 'Kakkanad', partnerSafe: true },
@@ -71,9 +71,13 @@ export const PARTNER_SAFE_KEYS = new Set(AUTO_VARIABLES.filter((variable) => var
 
 /** Friendly stand-ins when a name is unknown, per audience and language. */
 export const NAME_FALLBACKS = {
-  customer: { en: 'there', ml: 'സുഹൃത്തേ', hi: 'जी' },
-  partner: { en: 'Customer', ml: 'കസ്റ്റമർ', hi: 'ग्राहक' },
-  partnerGreeting: { en: 'Partner', ml: 'പാർട്ണർ', hi: 'पार्टनर' },
+  // Used after "Dear" / "പ്രിയ" / "प्रिय": "Dear Customer", "പ്രിയ ഉപഭോക്താവേ", "प्रिय ग्राहक".
+  customer: { en: 'Customer', ml: 'ഉപഭോക്താവേ', hi: 'ग्राहक' },
+  // Malayalam messages keep common English words in English (see catalog.js).
+  partner: { en: 'Customer', ml: 'Customer', hi: 'ग्राहक' },
+  partnerGreeting: { en: 'Partner', ml: 'Partner', hi: 'पार्टनर' },
 };
 
-export const DATE_LOCALES = { en: 'en-IN', ml: 'ml-IN', hi: 'hi-IN' };
+// Malayalam messages show dates and times the English way (Mon, 30 Nov,
+// 11:00 am), as Kerala businesses do; Hindi uses Hindi month and day names.
+export const DATE_LOCALES = { en: 'en-IN', ml: 'en-IN', hi: 'hi-IN' };

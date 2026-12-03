@@ -93,8 +93,8 @@ export function defaultValidUntil(today = new Date(), days = DEFAULT_QUOTATION_V
 }
 
 const ADJUSTMENT_LABELS = {
-  discount: { en: 'Discount', ml: 'ഡിസ്കൗണ്ട്', hi: 'छूट' },
-  tax: { en: 'Tax', ml: 'നികുതി', hi: 'टैक्स' },
+  discount: { en: 'Discount', ml: 'Discount', hi: 'छूट' },
+  tax: { en: 'Tax', ml: 'Tax', hi: 'टैक्स' },
 };
 
 /**

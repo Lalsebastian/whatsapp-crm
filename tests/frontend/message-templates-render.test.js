@@ -70,7 +70,7 @@ describe('buildTemplateContext', () => {
       formatMoney: money,
     });
     expect(vars).toEqual(expect.objectContaining({
-      customer_name: 'there',
+      customer_name: 'Customer',
       customer_phone: '+919847012345',
       booking_ref: 'BK-1',
       area: 'Kakkanad',
@@ -97,7 +97,7 @@ describe('buildTemplateContext', () => {
     const order = { ...ORDER, service: { name: 'Plumbing' } };
     expect(buildTemplateContext(order, { audience: 'partner', config: CONFIG, language: 'hi' })).toEqual(expect.objectContaining({ customer_name: 'ग्राहक', partner_name: 'पार्टनर' }));
     expect(buildTemplateContext(order, { config: { ...CONFIG, rateCardUrl: 'https://joboy.in/rates' } }).rate_chart_link).toBe('https://joboy.in/rates');
-    expect(buildTemplateContext({ reference: 'X' }, { config: CONFIG })).toEqual(expect.objectContaining({ booking_ref: 'X', customer_name: 'there' }));
+    expect(buildTemplateContext({ reference: 'X' }, { config: CONFIG })).toEqual(expect.objectContaining({ booking_ref: 'X', customer_name: 'Customer' }));
   });
 });
 
@@ -137,12 +137,12 @@ describe('composeMessage', () => {
     const typed = composeMessage({ template, order, config: CONFIG, formatMoney: money, values: { eta: '10 min', visit_charge: '₹99' } });
     expect(typed.fillIns).toEqual(['visit_charge']);
     expect(typed.missing).toEqual([]);
-    expect(typed.text).toBe('Hi there, arriving 10 min. Visit charge ₹99.\n– Team Joboy');
+    expect(typed.text).toBe('Hi Customer, arriving 10 min. Visit charge ₹99.\n– Team Joboy');
   });
 
   it('attaches selected links before the sign-off for customer messages', () => {
     const message = composeMessage({ template, order: ORDER, config: CONFIG, formatMoney: money, values: { eta: 'soon' }, links: { rateChart: true, terms: true, cancellation: true } });
-    expect(message.text).toBe('Hi there, arriving soon. Visit charge ₹199.\n\n*Rate chart:* https://joboy.in/rates/ac\n*Terms & conditions:* https://joboy.in/terms-conditions\n– Team Joboy');
+    expect(message.text).toBe('Hi Customer, arriving soon. Visit charge ₹199.\n\n*Rate chart:* https://joboy.in/rates/ac\n*Terms & conditions:* https://joboy.in/terms-conditions\n– Team Joboy');
     expect(message.usedLanguage).toBe('en');
     expect(composeMessage({ template, order: ORDER, config: CONFIG, language: 'ml', values: { eta: 'x' } }).fallback).toBe(true);
   });
@@ -157,8 +157,13 @@ describe('links', () => {
   it('adds localised link lines once and skips unconfigured ones', () => {
     const vars = { rate_chart_link: 'https://r', terms_link: 'https://t' };
     expect(availableLinks(vars).map((option) => option.key)).toEqual(['rateChart', 'terms']);
-    expect(appendLinks('Hello\n– ടീം Joboy', { rateChart: true, cancellation: true }, vars, 'ml')).toBe('Hello\n\n*റേറ്റ് ചാർട്ട്:* https://r\n– ടീം Joboy');
+    expect(appendLinks('Hello\n– ടീം Joboy', { rateChart: true, cancellation: true }, vars, 'ml')).toBe('Hello\n\n*Rate chart:* https://r\n– ടീം Joboy');
     expect(appendLinks('See https://r\n– Team Joboy', { rateChart: true }, vars, 'en')).toBe('See https://r\n– Team Joboy');
+    // The built-in multi-line signature keeps its blank line above it.
+    expect(appendLinks('Body\n\nസ്നേഹപൂർവ്വം,\nTeam Joboy\n📞 Customer care: +91', { terms: true }, vars, 'ml'))
+      .toBe('Body\n\n*Terms & conditions:* https://t\n\nസ്നേഹപൂർവ്വം,\nTeam Joboy\n📞 Customer care: +91');
+    expect(appendLinks('Body\n\nWarm regards,\nTeam Joboy', { rateChart: true, terms: true }, vars, 'en'))
+      .toBe('Body\n\n*Rate chart:* https://r\n*Terms & conditions:* https://t\n\nWarm regards,\nTeam Joboy');
     expect(appendLinks('No sign-off', { terms: true }, vars, 'hi')).toBe('No sign-off\n\n*नियम और शर्तें:* https://t');
   });
 });

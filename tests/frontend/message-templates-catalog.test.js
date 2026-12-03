@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { CUSTOMER_TEMPLATES, PARTNER_TEMPLATES, SAMPLE_BOOKING, SAMPLE_PARTNER, SAMPLE_QUOTATIONS, SYSTEM_TEMPLATES } from '@/lib/messageTemplates/catalog';
+import { CUSTOMER_TEMPLATES, PARTNER_TEMPLATES, SAMPLE_BOOKING, SAMPLE_PARTNER, SAMPLE_QUOTATIONS, SIGN_OFF, SYSTEM_TEMPLATES } from '@/lib/messageTemplates/catalog';
 import { composeMessage } from '@/lib/messageTemplates/compose';
 import { extractVariables, validateTemplate } from '@/lib/messageTemplates/render';
 import { AUTO_VARIABLE_KEYS, LANGUAGE_CODES, PARTNER_SAFE_KEYS, STAGES } from '@/lib/messageTemplates/variables';
@@ -59,9 +59,27 @@ describe('built-in order message templates', () => {
     }
   });
 
-  it('signs customer messages as the team and partner messages as operations', () => {
-    for (const template of CUSTOMER_TEMPLATES) expect(template.body.en.endsWith('– Team {{brand}}')).toBe(true);
-    for (const template of PARTNER_TEMPLATES) expect(template.body.en.endsWith('– {{brand}} Operations')).toBe(true);
+  it('follows the house style: subject line, formal greeting and signature in every language', () => {
+    const greeting = {
+      customer: { en: 'Dear {{customer_name}},', ml: 'പ്രിയ {{customer_name}},', hi: 'प्रिय {{customer_name}},' },
+      partner: { en: 'Dear {{partner_name}},', ml: 'പ്രിയ {{partner_name}},', hi: 'प्रिय {{partner_name}},' },
+    };
+    for (const template of SYSTEM_TEMPLATES) {
+      for (const language of LANGUAGE_CODES) {
+        const body = template.body[language];
+        const lines = body.split('\n');
+        expect(lines[0], `${template.key} ${language} subject`).toMatch(/^\*[^*]+\*/);
+        expect(lines[2], `${template.key} ${language} greeting`).toBe(greeting[template.audience][language]);
+        expect(body.endsWith(`\n\n${SIGN_OFF[template.audience][language]}`), `${template.key} ${language} signature`).toBe(true);
+      }
+    }
+  });
+
+  it('keeps Malayalam word endings off English values', () => {
+    // e.g. "{{service_name}} നായി" renders as "AC Repair നായി". Values must sit on
+    // labelled lines, in brackets or before a separate word.
+    const glued = /\{\{[a-z0-9_?|]+\}\}\s?(?:ന്|ൽ|ലെ|ന്റെ|നായി|നുള്ള|ക്ക്|നെ|ലേക്ക്)(?=[\s.,;:)]|$)/mu;
+    for (const template of SYSTEM_TEMPLATES) expect(template.body.ml, template.key).not.toMatch(glued);
   });
 
   it('renders every template for a sample order without leftover placeholders', () => {

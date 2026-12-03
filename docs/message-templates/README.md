@@ -110,16 +110,26 @@ function render(body, values) {
 `customer.partner_on_the_way` in Malayalam, with `customer_name = "Anu"`,
 `service_name = "AC Service & Repair"`, `partner_name = "Ravi K"`,
 `eta = "20 മിനിറ്റിൽ"`, `partner_phone = "+919847000001"`,
-`booking_ref = "BK-AC1001"` and `brand = "Joboy"`:
+`booking_ref = "BK-AC1001"`, `brand = "Joboy"` and
+`support_phone = "+91 86066 22277"`:
 
 ```
-നമസ്കാരം Anu, നിങ്ങളുടെ AC Service & Repair നായി Ravi K പുറപ്പെട്ടു 🚗
+*Service Expert On the Way* 🚗
 
-*എത്തുന്ന സമയം (ഏകദേശം):* 20 മിനിറ്റിൽ
-*എക്സ്പെർട്ടിന്റെ ഫോൺ:* +919847000001
+പ്രിയ Anu,
+താങ്കളുടെ visit-നായി service expert പുറപ്പെട്ടിരിക്കുന്നു.
 
-ബുക്കിംഗ് ഐഡി: BK-AC1001
-– ടീം Joboy
+*Service expert:* Ravi K
+*Service:* AC Service & Repair
+*Expected arrival:* 20 മിനിറ്റിൽ
+*Contact:* +919847000001
+*Booking ID:* BK-AC1001
+
+വഴി ചോദിക്കാൻ service expert call ചെയ്തേക്കാം; ദയവായി phone available ആക്കി വയ്ക്കുക.
+
+സ്നേഹപൂർവ്വം,
+Team Joboy
+📞 Customer care: +91 86066 22277
 ```
 
 `customer.quotation_booking_confirmed` has the line
@@ -138,7 +148,7 @@ plus a label and a sample value for each.
 
 | Variable | Value | Partner-safe |
 |---|---|---|
-| `customer_name` | Customer's name. When unknown, use a friendly stand-in: "there" / "സുഹൃത്തേ" / "जी" in customer messages, "Customer" in partner messages. | no |
+| `customer_name` | Customer's name. When unknown: "Customer" / "ഉപഭോക്താവേ" / "ग्राहक" after the greeting in customer messages ("Dear Customer"), "Customer" / "Customer" / "ग्राहक" in partner messages. | no |
 | `customer_phone` | Customer's WhatsApp number in international format, e.g. `+919847012345`. | no |
 | `booking_ref` | Order reference, e.g. `BK-AC1001`. | yes |
 | `service_name` | Service name. | yes |
@@ -159,7 +169,7 @@ plus a label and a sample value for each.
 | `rate_summary` | The service's short rate summary (3–5 lines). | yes |
 | `terms_link` | Terms & conditions link. | yes |
 | `cancellation_policy_link` | Cancellation policy link. | yes |
-| `quotation_items` | Latest quotation's lines, one per line: `• Gas refill × 2 — ₹5,000`, then `• Discount — −₹100` and `• Tax (18%) — ₹900` when present, so the lines add up to the total. The words "Discount" and "Tax" are translated (ഡിസ്കൗണ്ട് / നികുതി, छूट / टैक्स). | no |
+| `quotation_items` | Latest quotation's lines, one per line: `• Gas refill × 2 — ₹5,000`, then `• Discount — −₹100` and `• Tax (18%) — ₹900` when present, so the lines add up to the total. The words "Discount" and "Tax" stay in English in Malayalam messages and are translated in Hindi (छूट / टैक्स). | no |
 | `quotation_total` | Latest quotation's total, including tax. | no |
 | `previous_quotation_total` | Total of the version before the latest one. | no |
 | `quotation_valid_until` | Latest quotation's validity date, formatted like `service_date`. | no |
@@ -175,7 +185,7 @@ Every other placeholder in a template is one of its `fields`.
 - **Customers:** use the customer's preferred language. `ml` gives Malayalam, `hi` gives Hindi, and anything else gives English, including Manglish, Hinglish or unknown.
 - **Partners:** use the partner's preferred language.
 - **Missing translations:** if a template's text for the chosen language is empty, send the English text.
-- **Dates and times:** format them in the language actually sent.
+- **Dates and times:** English and Malayalam messages use the English format (`Mon, 30 Nov`, `11:00 am`, locale `en-IN`); Hindi messages use Hindi day and month names (`hi-IN`).
 
 ---
 
@@ -221,22 +231,36 @@ after the partner has accepted.
 
 ---
 
-## 7. Sign-offs and attached links
+## 7. Writing style, signatures and attached links
 
-**Sign-offs.** Customer messages end with `– Team {{brand}}` (ML `– ടീം {{brand}}`,
-HI `– टीम {{brand}}`). Partner messages end with `– {{brand}} Operations`
-(ML `– {{brand}} ഓപ്പറേഷൻസ്`, HI `– {{brand}} ऑपरेशंस`).
+**House style.** Every message is formal and structured:
+
+- **Subject line:** it starts with a bold subject line, e.g. `*Booking Confirmed* ✅`.
+- **Greeting:** `Dear {{customer_name}},` / `പ്രിയ {{customer_name}},` / `प्रिय {{customer_name}},` (partners: `{{partner_name}}`).
+- **Body:** a short paragraph, then the facts as `*Label:* value` lines and a clear next step.
+- **Malayalam style:** professional Kerala business Malayalam. Sentences are Malayalam and use the respectful "താങ്കൾ", but everyday English words stay in English, as Kerala companies write them: booking, service, service expert, visit, payment, invoice, quotation, approval, warranty, refund, wallet, slot, job, reply. A Malayalam ending is joined with a hyphen, e.g. `booking-ന്`, `app-ൽ`, `service expert-ന്റെ`.
+- **Malayalam subject and labels:** the subject line and the `*Label:*` lines use the same English words as the English message (`*Service:*`, `*Date & time:*`, `*Booking ID:*`).
+- **Values in Malayalam:** a `{{variable}}` value always sits on a labelled line or in brackets, and a Malayalam ending is never attached directly to it (never `{{service_name}} നായി`).
+- **Terminology:** customers are told about their "service expert" (Malayalam keeps the English words; Hindi सर्विस एक्सपर्ट).
+
+**Signatures.** After a blank line, customer messages end with:
+
+| EN | ML | HI |
+|---|---|---|
+| `Warm regards,`<br>`Team {{brand}}`<br>`📞 Customer care: {{support_phone?}}` | `സ്നേഹപൂർവ്വം,`<br>`Team {{brand}}`<br>`📞 Customer care: {{support_phone?}}` | `सादर,`<br>`टीम {{brand}}`<br>`📞 कस्टमर केयर: {{support_phone?}}` |
+
+Partner messages end with `Regards,` / `{{brand}} Operations` (ML `ആശംസകളോടെ,` / `{{brand}} Operations Team`, HI `धन्यवाद,` / `{{brand}} ऑपरेशंस टीम`).
 
 **Attached links.** Any customer message may carry extra link lines,
-inserted just before the sign-off line (the last line starting with `–`).
-Skip a line when that link is not configured, or when the text already
-contains it:
+inserted just before the signature's first line (`Warm regards,` /
+`സ്നേഹപൂർവ്വം,` / `सादर,`) with a blank line on each side. Skip a line when
+that link is not configured, or when the text already contains it:
 
 | Link | EN | ML | HI |
 |---|---|---|---|
-| `rate_chart_link` | `*Rate chart:* …` | `*റേറ്റ് ചാർട്ട്:* …` | `*रेट चार्ट:* …` |
-| `terms_link` | `*Terms & conditions:* …` | `*നിബന്ധനകളും വ്യവസ്ഥകളും:* …` | `*नियम और शर्तें:* …` |
-| `cancellation_policy_link` | `*Cancellation policy:* …` | `*റദ്ദാക്കൽ നയം:* …` | `*कैंसलेशन पॉलिसी:* …` |
+| `rate_chart_link` | `*Rate chart:* …` | `*Rate chart:* …` | `*रेट चार्ट:* …` |
+| `terms_link` | `*Terms & conditions:* …` | `*Terms & conditions:* …` | `*नियम और शर्तें:* …` |
+| `cancellation_policy_link` | `*Cancellation policy:* …` | `*Cancellation policy:* …` | `*कैंसलेशन पॉलिसी:* …` |
 
 ---
 

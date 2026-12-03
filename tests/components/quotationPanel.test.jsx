@@ -109,7 +109,7 @@ describe('Quotation panel', () => {
     expect(selected).toBeInTheDocument();
     const message = await screen.findByLabelText('Message');
     expect(message.value).toContain('• Tiling × 10');
-    expect(message.value).toContain('Quote v1');
+    expect(message.value).toContain('*Quotation:* Version 1');
     expect(screen.getByRole('checkbox', { name: 'Mark quotation as sent' })).toBeChecked();
     await user.keyboard('{Escape}');
 

@@ -98,7 +98,7 @@ describe('Order message centre', () => {
     const [first] = within(suggested).getAllByRole('button');
     expect(first).toHaveAttribute('data-template-key', 'customer.partner_on_the_way');
 
-    const composer = await screen.findByRole('region', { name: 'Compose: Expert on the way' });
+    const composer = await screen.findByRole('region', { name: 'Compose: Service expert on the way' });
     expect(within(composer).getByRole('button', { name: 'മലയാളം' })).toHaveAttribute('aria-pressed', 'true');
     // ETA is required: WhatsApp stays disabled until it is filled in.
     expect(within(composer).getByRole('button', { name: /Open in WhatsApp/ })).toBeDisabled();
@@ -133,7 +133,9 @@ describe('Order message centre', () => {
     await user.click(within(composer).getByRole('checkbox', { name: 'Attach Rate chart' }));
     const message = within(composer).getByLabelText('Message');
     expect(message.value).toContain('*Rate chart:* https://joboy.in/rates/ac');
-    expect(message.value.trim().endsWith('– Team Joboy')).toBe(true);
+    // Links go above the signature, which ends with the customer-care line.
+    expect(message.value.indexOf('*Rate chart:*')).toBeLessThan(message.value.indexOf('Warm regards,\nTeam Joboy'));
+    expect(message.value).toMatch(/Warm regards,\nTeam Joboy\n📞 Customer care: \+91/);
 
     await user.type(message, ' 🙏');
     await user.click(within(composer).getByRole('button', { name: 'Copy' }));
@@ -151,7 +153,7 @@ describe('Order message centre', () => {
     await user.click(screen.getByRole('tab', { name: 'Find partners' }));
     const broadcast = await screen.findByRole('region', { name: 'Send to partners: Availability request' });
     expect(within(broadcast).getByText(/Shares the area only/)).toBeInTheDocument();
-    const preview = within(broadcast).getByText(/new Joboy job available|नया काम|പുതിയ/);
+    const preview = within(broadcast).getByText(/New Job Available|नया काम उपलब्ध|പുതിയ ജോലി ലഭ്യമാണ്/);
     expect(preview.textContent).not.toContain('Anu');
     expect(preview.textContent).not.toContain('Flat 4B');
 
@@ -178,7 +180,7 @@ describe('Order message centre', () => {
 
     const composer = await screen.findByRole('region', { name: 'Compose: Complaint registered' });
     expect(within(composer).getByLabelText('Complaint reference')).toHaveValue('CM-LEAK01');
-    expect(within(composer).getByLabelText('Message').value).toContain('*CM-LEAK01*');
+    expect(within(composer).getByLabelText('Message').value).toContain('*Complaint ID:* CM-LEAK01');
     const suggested = screen.getByRole('region', { name: 'Suggested now' });
     expect(within(suggested).getAllByRole('button')[0]).toHaveAttribute('data-template-key', 'customer.complaint_acknowledged');
   });
